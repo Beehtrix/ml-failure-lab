@@ -11,12 +11,14 @@ from ml_failure_lab.cases import (
     source_image_split,
     subgroup_reporting,
     test_scaler_refit,
+    training_as_test,
     unequal_batch_metrics,
     validation_target_encoding,
 )
 
 CASES = {
     "group-leakage": group_leakage,
+    "training-as-test": training_as_test,
     "feature-selection": feature_selection,
     "validation-target-encoding": validation_target_encoding,
     "minority-recall": minority_recall,
