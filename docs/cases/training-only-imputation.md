@@ -54,6 +54,6 @@ The `bad` verification exits with code 1, reporting that the imputer statistic w
 
 ## Limits and reference
 
-Fitting imputation statistics strictly on training rows prevents held-out data leakage. However, mean imputation assumes missingness occurs completely at random (MCAR) and reduces overall feature variance.
+Fitting imputation statistics strictly on training rows prevents held-out data leakage. However, mean imputation can bias estimates and distort relationships, especially when missingness is systematic.
 
 Reference: [Common pitfalls and recommended practices in scikit-learn](https://scikit-learn.org/stable/common_pitfalls.html).

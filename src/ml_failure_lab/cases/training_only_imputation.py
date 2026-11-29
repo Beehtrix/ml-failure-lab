@@ -88,12 +88,13 @@ def run() -> dict:
         ),
         "interpretation": (
             "Fitting an imputer on all rows pools test observations with training rows, "
-            "leaking the test mean (43.33) into the imputed values. Fitting on training rows "
-            "only uses the training mean (15.00), preventing held-out data leakage."
+            "leaking the pooled train/test mean (43.33) into the imputed values. Fitting on "
+            "training rows only uses the training mean (15.00), preventing held-out data leakage."
         ),
         "limitation": (
             "Fitting statistics on training rows only prevents data leakage, but mean "
-            "imputation assumes missingness is completely at random and reduces feature variance."
+            "imputation can bias estimates and distort relationships, especially when "
+            "missingness is systematic."
         ),
     }
 
