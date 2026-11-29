@@ -63,6 +63,7 @@ See the [CSV walkthrough](docs/checking-your-split.md) for supplied examples, ex
 | Case | Question | What the correction does |
 |---|---|---|
 | [group-leakage](docs/cases/group-leakage.md) | Are test entities really absent from training? | Places all records of an entity on one side of the split |
+| [training-as-test](docs/cases/training-as-test.md) | Did a generalization score use only unseen records? | Scores a holdout with record IDs disjoint from fit |
 | [feature-selection](docs/cases/feature-selection.md) | Did choosing features use held-out labels? | Fits the feature selector on training rows only |
 | [minority-recall](docs/cases/minority-recall.md) | Does the model detect the rare target class? | Reports minority recall and support alongside accuracy |
 | [source-image-split](docs/cases/source-image-split.md) | Do augmented versions of the same source image leak across the train/test split? | Keeps all versions of each source image in the same split. |

@@ -8,11 +8,13 @@ from ml_failure_lab.cases import (
     numeric_feature_order,
     source_image_split,
     test_scaler_refit,
+    training_as_test,
     unequal_batch_metrics,
 )
 
 CASES = {
     "group-leakage": group_leakage,
+    "training-as-test": training_as_test,
     "feature-selection": feature_selection,
     "minority-recall": minority_recall,
     "source-image-split": source_image_split,
