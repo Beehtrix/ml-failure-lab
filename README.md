@@ -66,6 +66,7 @@ See the [CSV walkthrough](docs/checking-your-split.md) for supplied examples, ex
 | [feature-selection](docs/cases/feature-selection.md) | Did choosing features use held-out labels? | Fits the feature selector on training rows only |
 | [validation-target-encoding](docs/cases/validation-target-encoding.md) | Can validation labels change the values given to the model? | Learns category means from training labels only |
 | [minority-recall](docs/cases/minority-recall.md) | Does the model detect the rare target class? | Reports minority recall and support alongside accuracy |
+| [subgroup-reporting](docs/cases/subgroup-reporting.md) | Does the aggregate describe each predefined group? | Shows performance for every predefined group |
 | [source-image-split](docs/cases/source-image-split.md) | Do augmented versions of the same source image leak across the train/test split? | Keeps all versions of each source image in the same split. |
 | [different-comparison-records](docs/cases/different-comparison-records.md) | Were candidates evaluated on the same held-out records? | Aligns predictions and targets by record ID, then compares the same test set |
 | [unequal-batch-metrics](docs/cases/unequal-batch-metrics.md) | Does the batch mean measure accuracy over all records? | Counts correct predictions across all records |
