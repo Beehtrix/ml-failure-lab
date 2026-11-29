@@ -1,5 +1,16 @@
 # ML failure lab
 
+```text
+python -m ml_failure_lab run group-leakage
+```
+
+| Test split | Accuracy |
+|---|---:|
+| Test records include people seen in training | 100% |
+| Test records come from people held out of training | 50% |
+
+Both results come from the same small synthetic example. The second split measures performance on new people.
+
 Small Python experiments that reveal misleading ML results, explain the cause, and test the correction.
 
 Start with a question: **does 100% test accuracy mean this model works for people it has never seen?** The first experiment gets 100% by recognizing repeated fictional people. Holding out whole people changes the question and the result.
