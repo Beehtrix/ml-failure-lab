@@ -67,6 +67,7 @@ See the [CSV walkthrough](docs/checking-your-split.md) for supplied examples, ex
 | [minority-recall](docs/cases/minority-recall.md) | Does the model detect the rare target class? | Reports minority recall and support alongside accuracy |
 | [source-image-split](docs/cases/source-image-split.md) | Do augmented versions of the same source image leak across the train/test split? | Keeps all versions of each source image in the same split. |
 | [different-comparison-records](docs/cases/different-comparison-records.md) | Were candidates evaluated on the same held-out records? | Aligns predictions and targets by record ID, then compares the same test set |
+| [resampled-test-population](docs/cases/resampled-test-population.md) | Was the report measured on the original test population? | Retains the declared test IDs and class prevalence |
 | [unequal-batch-metrics](docs/cases/unequal-batch-metrics.md) | Does the batch mean measure accuracy over all records? | Counts correct predictions across all records |
 | [numeric-feature-order](docs/cases/numeric-feature-order.md) | Does passing a NumPy array preserve the meaning of numeric columns? | Aligns named columns to the training schema order before prediction |
 | [future-rolling-feature](docs/cases/future-rolling-feature.md) | Was every observation in a rolling feature available at prediction time? | Averages only observations from earlier timestamps |
