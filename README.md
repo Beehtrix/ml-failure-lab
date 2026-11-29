@@ -72,6 +72,7 @@ See the [CSV walkthrough](docs/checking-your-split.md) for supplied examples, ex
 | [future-rolling-feature](docs/cases/future-rolling-feature.md) | Was every observation in a rolling feature available at prediction time? | Averages only observations from earlier timestamps |
 | [post-outcome-feature](docs/cases/post-outcome-feature.md) | Was every input available when the prediction was made? | Filters features by their availability at each prediction |
 | [test-scaler-refit](docs/cases/test-scaler-refit.md) | Did test preprocessing preserve the training scale and origin? | Transforms test inputs using the training-fitted scaler parameters |
+| [fold-local-scaling](docs/cases/fold-local-scaling.md) | Did each scaler exclude the fold’s validation IDs? | Fits a new scaler using each fold's training IDs |
 | [future-period-split](docs/cases/future-period-split.md) | Does the evaluation describe a model frozen before a future period? | Fits only labels known by the freeze time and evaluates later predictions |
 
 Run another case or print structured results:
