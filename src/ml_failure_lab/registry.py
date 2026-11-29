@@ -1,6 +1,7 @@
 from ml_failure_lab.cases import (
     different_comparison_records,
     feature_selection,
+    fold_local_scaling,
     future_period_split,
     future_rolling_feature,
     group_leakage,
@@ -21,5 +22,6 @@ CASES = {
     "numeric-feature-order": numeric_feature_order,
     "future-rolling-feature": future_rolling_feature,
     "test-scaler-refit": test_scaler_refit,
+    "fold-local-scaling": fold_local_scaling,
     "future-period-split": future_period_split,
 }
