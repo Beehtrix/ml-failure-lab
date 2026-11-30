@@ -7,6 +7,7 @@ from ml_failure_lab.cases import (
     group_leakage,
     minority_recall,
     numeric_feature_order,
+    positive_class_column,
     post_outcome_feature,
     source_image_split,
     subgroup_reporting,
@@ -32,4 +33,5 @@ CASES = {
     "test-scaler-refit": test_scaler_refit,
     "fold-local-scaling": fold_local_scaling,
     "future-period-split": future_period_split,
+    "positive-class-column": positive_class_column,
 }
