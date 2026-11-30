@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ml-failure-lab"
-version = "0.1.0"
+version = "0.2.0"
 description = "Small, runnable ML failures with corrections and tests for the actual requirement."
 readme = "README.md"
 requires-python = ">=3.11"
