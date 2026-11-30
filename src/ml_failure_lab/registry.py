@@ -12,6 +12,7 @@ from ml_failure_lab.cases import (
     subgroup_reporting,
     test_scaler_refit,
     training_as_test,
+    training_only_imputation,
     unequal_batch_metrics,
     validation_target_encoding,
 )
@@ -30,6 +31,7 @@ CASES = {
     "future-rolling-feature": future_rolling_feature,
     "post-outcome-feature": post_outcome_feature,
     "test-scaler-refit": test_scaler_refit,
+    "training-only-imputation": training_only_imputation,
     "fold-local-scaling": fold_local_scaling,
     "future-period-split": future_period_split,
 }
