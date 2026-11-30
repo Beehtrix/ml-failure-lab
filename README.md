@@ -1,5 +1,16 @@
 # ML failure lab
 
+```text
+python -m ml_failure_lab run group-leakage
+```
+
+| Test split | Accuracy |
+|---|---:|
+| Test records include people seen in training | 100% |
+| Test records come from people held out of training | 50% |
+
+Both results come from the same small synthetic example. The second split measures performance on new people.
+
 Small Python experiments that reveal misleading ML results, explain the cause, and test the correction.
 
 Start with a question: **does 100% test accuracy mean this model works for people it has never seen?** The first experiment gets 100% by recognizing repeated fictional people. Holding out whole people changes the question and the result.
@@ -63,14 +74,21 @@ See the [CSV walkthrough](docs/checking-your-split.md) for supplied examples, ex
 | Case | Question | What the correction does |
 |---|---|---|
 | [group-leakage](docs/cases/group-leakage.md) | Are test entities really absent from training? | Places all records of an entity on one side of the split |
+| [training-as-test](docs/cases/training-as-test.md) | Did a generalization score use only unseen records? | Scores a holdout with record IDs disjoint from fit |
 | [feature-selection](docs/cases/feature-selection.md) | Did choosing features use held-out labels? | Fits the feature selector on training rows only |
+| [validation-target-encoding](docs/cases/validation-target-encoding.md) | Can validation labels change the values given to the model? | Learns category means from training labels only |
 | [minority-recall](docs/cases/minority-recall.md) | Does the model detect the rare target class? | Reports minority recall and support alongside accuracy |
+| [subgroup-reporting](docs/cases/subgroup-reporting.md) | Does the aggregate describe each predefined group? | Shows performance for every predefined group |
 | [source-image-split](docs/cases/source-image-split.md) | Do augmented versions of the same source image leak across the train/test split? | Keeps all versions of each source image in the same split. |
 | [different-comparison-records](docs/cases/different-comparison-records.md) | Were candidates evaluated on the same held-out records? | Aligns predictions and targets by record ID, then compares the same test set |
 | [unequal-batch-metrics](docs/cases/unequal-batch-metrics.md) | Does the batch mean measure accuracy over all records? | Counts correct predictions across all records |
 | [numeric-feature-order](docs/cases/numeric-feature-order.md) | Does passing a NumPy array preserve the meaning of numeric columns? | Aligns named columns to the training schema order before prediction |
+| [future-rolling-feature](docs/cases/future-rolling-feature.md) | Was every observation in a rolling feature available at prediction time? | Averages only observations from earlier timestamps |
+| [post-outcome-feature](docs/cases/post-outcome-feature.md) | Was every input available when the prediction was made? | Filters features by their availability at each prediction |
 | [test-scaler-refit](docs/cases/test-scaler-refit.md) | Did test preprocessing preserve the training scale and origin? | Transforms test inputs using the training-fitted scaler parameters |
 | [training-only-imputation](docs/cases/training-only-imputation.md) | Did missing-value imputation fit statistics on training rows only? | Fits the imputer on training rows only and transforms test rows |
+| [fold-local-scaling](docs/cases/fold-local-scaling.md) | Did each scaler exclude the fold’s validation IDs? | Fits a new scaler using each fold's training IDs |
+| [future-period-split](docs/cases/future-period-split.md) | Does the evaluation describe a model frozen before a future period? | Fits only labels known by the freeze time and evaluates later predictions |
 
 Run another case or print structured results:
 

@@ -36,3 +36,25 @@ jobs:
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m build
+      - name: Smoke test the installed wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-test"
+          source "$RUNNER_TEMP/wheel-test/bin/activate"
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          ml-failure-lab run group-leakage
+          ml-failure-lab verify group-leakage --approach fixed
+          printf 'source_id,measurement\na,1\n' > train.csv
+          printf 'source_id,measurement\nb,2\n' > test.csv
+          ml-failure-lab check-split train.csv test.csv --id-column source_id --features measurement --require-new-ids --json
+          status=0
+          ml-failure-lab check-split train.csv train.csv --id-column source_id --features measurement --require-new-ids --json || status=$?
+          test "$status" -eq 1
+      - name: Write package checksums
+        working-directory: dist
+        run: sha256sum *.whl *.tar.gz > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
