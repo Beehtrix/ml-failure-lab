@@ -49,3 +49,20 @@ def test_unknown_case_reports_available_choices():
     assert result.returncode == 2
     assert "invalid choice" in result.stderr
     assert "group-leakage" in result.stderr
+
+
+@pytest.mark.parametrize("approach,status,exit_code", [("bad", "FAIL", 1), ("fixed", "PASS", 0)])
+def test_verify_json_preserves_requirement_reason_and_exit_code(approach, status, exit_code):
+    result = cli("verify", "training-as-test", "--approach", approach, "--json")
+    text = cli("verify", "training-as-test", "--approach", approach)
+
+    assert result.returncode == text.returncode == exit_code
+    assert result.stderr == ""
+    payload = json.loads(result.stdout)
+    assert payload == {
+        "case": "training-as-test",
+        "approach": approach,
+        "status": status,
+        "reason": text.stdout.removeprefix(status + ": ").strip(),
+    }
+    assert payload["reason"]
