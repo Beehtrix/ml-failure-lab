@@ -59,6 +59,28 @@ python -m ml_failure_lab run minority-recall
 
 The test set has 495 majority-class records and five minority-class records. Predicting the majority class for everyone gets 495 of 500 predictions right, but detects none of the five minority examples. Minority recall is the fraction of actual minority examples detected, so it is 0% here. The correction adds this information to the report; it does not improve the classifier.
 
+## Verify a case in CI
+
+Use `verify --json` to read the case, approach, `PASS`/`FAIL` status and reason
+without parsing terminal text:
+
+```text
+python -m ml_failure_lab verify training-as-test --approach fixed --json
+```
+
+```json
+{
+  "case": "training-as-test",
+  "approach": "fixed",
+  "status": "PASS",
+  "reason": "training-as-test meets its declared requirement."
+}
+```
+
+Verification still exits with code 0 for a pass and 1 for a failed requirement.
+For example, `--approach bad --json` reports `FAIL` and the overlap reason with
+exit code 1. Omitting `--json` keeps the existing text output.
+
 ## Check your own train/test files
 
 Use `check-split` to inspect shared source IDs and exact feature rows in two CSV files. Add `--require-new-ids` when your evaluation requires new sources. The command runs locally and reports counts without printing your data values.

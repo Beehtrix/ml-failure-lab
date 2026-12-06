@@ -24,6 +24,9 @@ def main(argv: list[str] | None = None) -> int:
     verify_parser = commands.add_parser("verify", help="Check a case's declared requirement")
     verify_parser.add_argument("case", choices=CASES)
     verify_parser.add_argument("--approach", choices=["bad", "fixed"], required=True)
+    verify_parser.add_argument(
+        "--json", action="store_true", help="Print a structured check result"
+    )
     args = parser.parse_args(argv)
     if args.command == "check-split":
         try:
@@ -50,13 +53,28 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     case = CASES[args.case]
     if args.command == "verify":
+        status = "PASS"
+        reason = args.case + " meets its declared requirement."
         try:
             case.verify(args.approach)
         except ValueError as error:
-            print("FAIL: " + str(error))
-            return 1
-        print("PASS: " + args.case + " meets its declared requirement.")
-        return 0
+            status = "FAIL"
+            reason = str(error)
+        if args.json:
+            print(
+                json.dumps(
+                    {
+                        "case": args.case,
+                        "approach": args.approach,
+                        "status": status,
+                        "reason": reason,
+                    },
+                    indent=2,
+                )
+            )
+        else:
+            print(f"{status}: {reason}")
+        return int(status == "FAIL")
     result = case.run()
     if args.json:
         print(json.dumps(result, indent=2))
