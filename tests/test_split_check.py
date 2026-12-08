@@ -232,6 +232,40 @@ def test_overlapping_time_ranges_are_reported(tmp_path):
     assert report["time_order"]["latest_train"] == report["time_order"]["earliest_test"]
 
 
+@pytest.mark.parametrize("as_json", [False, True])
+def test_cli_exits_one_when_timestamps_tie_across_the_split(tmp_path, as_json):
+    header = ("source_id", "feature", "observed_at")
+    train = write_csv(
+        tmp_path / "train.csv", [("train-1", "1", "2026-05-01T00:00:00Z")], header=header
+    )
+    test = write_csv(
+        tmp_path / "test.csv", [("test-1", "2", "2026-05-01T00:00:00Z")], header=header
+    )
+    args = [
+        sys.executable,
+        "-m",
+        "ml_failure_lab",
+        "check-split",
+        str(train),
+        str(test),
+        "--id-column",
+        "source_id",
+        "--time-column",
+        "observed_at",
+    ]
+    if as_json:
+        args.append("--json")
+
+    result = subprocess.run(args, text=True, capture_output=True, check=False)
+
+    assert result.returncode == 1, result.stderr
+    assert "Traceback" not in result.stderr
+    if as_json:
+        report = json.loads(result.stdout)
+        assert report["time_order"]["overlapping"] is True
+        assert report["time_order"]["latest_train"] == report["time_order"]["earliest_test"]
+
+
 def test_without_a_time_column_the_report_carries_no_time_order(tmp_path):
     path = write_csv(tmp_path / "data.csv", [("A", "1")])
     assert check_split(path, path, "source_id")["time_order"] is None
