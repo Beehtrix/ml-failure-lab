@@ -1,8 +1,29 @@
 # ML failure lab
 
+19 evaluation bugs that make ML scores lie. Each one runs in seconds on a CPU, shows the wrong result, the correction, and a test of the requirement.
+
+[![Tests](https://github.com/sricharanreddycheruku/ml-failure-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/sricharanreddycheruku/ml-failure-lab/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/ml-failure-lab)](https://pypi.org/project/ml-failure-lab/)
+[![Python versions](https://img.shields.io/pypi/pyversions/ml-failure-lab)](https://pypi.org/project/ml-failure-lab/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-site-informational)](https://sricharanreddycheruku.github.io/ml-failure-lab/)
+
+![Terminal output of the group-leakage case: accuracy 1.0 with overlapping entities, 0.5 with held-out entities](docs/images/terminal.svg)
+
+## Quick start
+
 ```text
-python -m ml_failure_lab run group-leakage
+pip install ml-failure-lab
+ml-failure-lab list
+ml-failure-lab run group-leakage
 ```
+
+Open a case in Colab, with nothing to install:
+[![Group leakage](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sricharanreddycheruku/ml-failure-lab/blob/main/notebooks/group-leakage.ipynb) [![Minority recall](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sricharanreddycheruku/ml-failure-lab/blob/main/notebooks/minority-recall.ipynb) [![Feature selection](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sricharanreddycheruku/ml-failure-lab/blob/main/notebooks/feature-selection.ipynb) [![Check your split](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sricharanreddycheruku/ml-failure-lab/blob/main/notebooks/check-your-split.ipynb)
+
+Read the [documentation site](https://sricharanreddycheruku.github.io/ml-failure-lab/). If this saved you from a misleading score, a star helps others find it.
+
+## The 100% to 50% example
 
 | Test split | Accuracy |
 |---|---:|
@@ -17,7 +38,7 @@ Start with a question: **does 100% test accuracy mean this model works for peopl
 
 Every case includes an incorrect approach, a correction, measured output, and a test for the declared requirement. The examples use synthetic data and run on a CPU. No dataset download, GPU, paid API, or account is needed to run them.
 
-## Run an example
+## Install from source
 
 You need Python 3.11 or newer and Git. From a terminal:
 
