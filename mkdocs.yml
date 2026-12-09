@@ -1,0 +1,61 @@
+site_name: ml-failure-lab
+site_description: Small, runnable ML evaluation failures with corrections and tests for the actual requirement.
+site_url: https://sricharanreddycheruku.github.io/ml-failure-lab/
+repo_url: https://github.com/sricharanreddycheruku/ml-failure-lab
+repo_name: sricharanreddycheruku/ml-failure-lab
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+
+validation:
+  links:
+    not_found: info
+    unrecognized_links: info
+
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Check your split: checking-your-split.md
+  - Splits and leakage:
+      - Repeated entities: cases/group-leakage.md
+      - Source image split: cases/source-image-split.md
+      - Training as test: cases/training-as-test.md
+      - Future period split: cases/future-period-split.md
+      - Different comparison records: cases/different-comparison-records.md
+      - Resampled test population: cases/resampled-test-population.md
+  - Features and preprocessing:
+      - Feature selection: cases/feature-selection.md
+      - Validation target encoding: cases/validation-target-encoding.md
+      - Fold-local scaling: cases/fold-local-scaling.md
+      - Test scaler refit: cases/test-scaler-refit.md
+      - Training-only imputation: cases/training-only-imputation.md
+      - Future rolling feature: cases/future-rolling-feature.md
+      - Post-outcome feature: cases/post-outcome-feature.md
+      - Numeric feature order: cases/numeric-feature-order.md
+  - Metrics and reporting:
+      - Minority recall: cases/minority-recall.md
+      - Subgroup reporting: cases/subgroup-reporting.md
+      - Unequal batch metrics: cases/unequal-batch-metrics.md
+      - Positive class column: cases/positive-class-column.md
+      - MSE broadcasting: cases/mse-broadcasting.md
+  - Contribution map: contribution-map.md
+  - Roadmap: roadmap.md

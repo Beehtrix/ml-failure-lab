@@ -19,6 +19,6 @@ Read the issue comments, check the assignee, and look for linked pull requests b
 
 ## From an idea to a pull request
 
-For a new case, comment with your input, the mistake you want to demonstrate, and the condition your check will enforce. Once the scope is agreed, use [CONTRIBUTING.md](../CONTRIBUTING.md) and the [case template](../templates/case/README.md). Keep the runnable example, explanation, and tests together. Add the registry entry and README link with small edits.
+For a new case, comment with your input, the mistake you want to demonstrate, and the condition your check will enforce. Once the scope is agreed, use [CONTRIBUTING.md](https://github.com/sricharanreddycheruku/ml-failure-lab/blob/main/CONTRIBUTING.md) and the [case template](https://github.com/sricharanreddycheruku/ml-failure-lab/blob/main/templates/case/README.md). Keep the runnable example, explanation, and tests together. Add the registry entry and README link with small edits.
 
 In the PR, show the measured output, explain what the example can establish, and include your development check results.
