@@ -12,6 +12,10 @@ The [contribution map](docs/contribution-map.md) groups tasks by topic and start
 
 For a new idea, use the case-proposal issue form. Explain the actual prediction task, the misleading step, the requirement to test, and the data you will use. A failure must be more specific than "this model is bad."
 
+## Claiming an issue
+
+Comment with your plan to claim an issue. If there is no pull request or update from you within 7 days, the issue becomes open to others. Please keep to one claimed issue at a time, and finish or release it before taking another.
+
 ## Prepare your checkout
 
 Fork this repository on GitHub. A fork is your own copy, where you can push changes. Clone your fork, create a virtual environment and install the development dependencies as shown in the README.
