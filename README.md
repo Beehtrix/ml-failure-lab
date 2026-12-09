@@ -177,7 +177,7 @@ python -m ruff format --check .
 python -m build
 ```
 
-The workflow runs tests on Windows and Linux with Python 3.11 through 3.14. Check the [Actions results](https://github.com/sricharanreddycheruku/ml-failure-lab/actions) for the actual status of each run. macOS is not currently in that matrix.
+The workflow runs tests on Windows, Linux, and macOS with Python 3.11 through 3.14. Check the [Actions results](https://github.com/sricharanreddycheruku/ml-failure-lab/actions) for the actual status of each run.
 
 If you use [uv](https://docs.astral.sh/uv/), `uv.lock` also records a resolved dependency set:
 
