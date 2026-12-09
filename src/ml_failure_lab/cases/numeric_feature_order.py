@@ -87,12 +87,12 @@ def report(
         # Misleading operation: convert directly to a NumPy array in incoming key order
         input_columns = [k for k, _ in input_pairs]
         raw_array = np.array([[v for _, v in input_pairs]], dtype=float)
-        prediction = float(model.predict(raw_array)[0])
+        prediction = round(float(model.predict(raw_array)[0]), 6)
         used_columns = input_columns
     else:
         # Correction: validate schema and align columns to expected order
         used_columns, aligned_array = align_features(input_pairs, expected_columns)
-        prediction = float(model.predict(aligned_array)[0])
+        prediction = round(float(model.predict(aligned_array)[0]), 6)
 
     is_aligned = used_columns == expected_columns
     return {

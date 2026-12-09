@@ -49,8 +49,8 @@ Exact output of `python -m ml_failure_lab run numeric-feature-order`:
 ```text
 Did passing a NumPy array to prediction preserve the meaning of each numeric column?
 
-approach=bad | input_columns=['b', 'a'] | model_columns=['a', 'b'] | prediction=12.000000000000004 | expected_prediction=21.0 | columns_aligned=False
-approach=fixed | input_columns=['b', 'a'] | model_columns=['a', 'b'] | prediction=21.000000000000004 | expected_prediction=21.0 | columns_aligned=True
+approach=bad | input_columns=['b', 'a'] | model_columns=['a', 'b'] | prediction=12.0 | expected_prediction=21.0 | columns_aligned=False
+approach=fixed | input_columns=['b', 'a'] | model_columns=['a', 'b'] | prediction=21.0 | expected_prediction=21.0 | columns_aligned=True
 
 Requirement: Input features must be aligned to the training schema column order before prediction.
 Passing test features as raw NumPy arrays silently drops column names. When the incoming column order ['b', 'a'] differs from training ['a', 'b'], the model computes 1*2 + 10*1 = 12 instead of 1*1 + 10*2 = 21. Aligning columns to the schema restores the correct prediction 21.
