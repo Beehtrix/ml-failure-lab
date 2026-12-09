@@ -43,8 +43,8 @@ def test_duplicate_features_do_not_prove_shared_source_identity(tmp_path):
 
 
 def test_csv_matching_is_exact_and_supports_quoted_unicode(tmp_path):
-    train = write_csv(tmp_path / "train.csv", [("α,one", "1.0")])
-    test = write_csv(tmp_path / "test.csv", [("α,one", "1")])
+    train = write_csv(tmp_path / "train.csv", [("Î±,one", "1.0")])
+    test = write_csv(tmp_path / "test.csv", [("Î±,one", "1")])
     report = check_split(train, test, "source_id", ["feature"])
     assert report["shared_ids"] == 1
     assert report["exact_feature_overlap"]["distinct_shared_rows"] == 0
@@ -197,6 +197,30 @@ def test_repeated_complete_feature_rows_are_counted(tmp_path):
     }
 
 
+
+def test_streamed_counts_preserve_repeated_ids_and_feature_rows_on_both_sides(tmp_path):
+    train = write_csv(
+        tmp_path / "train.csv",
+        [("A", "red"), ("A", "red"), ("B", "blue")],
+    )
+    test = write_csv(
+        tmp_path / "test.csv",
+        [("A", "red"), ("C", "red"), ("C", "blue")],
+    )
+
+    report = check_split(train, test, "source_id", ["feature"])
+
+    assert report["train_rows"] == 3
+    assert report["test_rows"] == 3
+    assert report["shared_ids"] == 1
+    assert report["affected_test_rows"] == 1
+    assert report["exact_feature_overlap"] == {
+        "distinct_shared_rows": 2,
+        "affected_test_rows": 3,
+        "matching_train_test_pairs": 5,
+    }
+
+
 def test_time_column_reports_latest_train_and_earliest_test(tmp_path):
     header = ("source_id", "feature", "observed_at")
     train = write_csv(
@@ -293,10 +317,10 @@ def test_bom_and_crlf_csv_matches_plain_utf8(tmp_path):
     # A UTF-8 BOM before the header and Windows line endings must not change
     # how the first column or a non-ASCII quoted ID is read (issue #37).
     bom_path = tmp_path / "bom.csv"
-    bom_path.write_bytes(b"\xef\xbb\xbf" + 'source_id,feature\r\n"café,α",ok\r\n'.encode())
+    bom_path.write_bytes(b"\xef\xbb\xbf" + 'source_id,feature\r\n"cafÃ©,Î±",ok\r\n'.encode())
     plain_path = tmp_path / "plain.csv"
-    plain_path.write_text('source_id,feature\n"café,α",ok\n', encoding="utf-8")
-    test = write_csv(tmp_path / "test.csv", [("café,α", "ok")])
+    plain_path.write_text('source_id,feature\n"cafÃ©,Î±",ok\n', encoding="utf-8")
+    test = write_csv(tmp_path / "test.csv", [("cafÃ©,Î±", "ok")])
 
     bom_report = check_split(bom_path, test, "source_id", ["feature"])
     plain_report = check_split(plain_path, test, "source_id", ["feature"])
