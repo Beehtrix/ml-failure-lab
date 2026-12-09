@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/sricharanreddycheruku/ml-failure-lab/discussions/categories/q-a
+    about: Questions about a case, setup or results are easier to answer in Discussions.
