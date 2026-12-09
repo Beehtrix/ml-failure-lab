@@ -21,3 +21,19 @@ python -m ml_failure_lab run post-outcome-feature
 python -m ml_failure_lab verify post-outcome-feature --approach bad
 python -m ml_failure_lab verify post-outcome-feature --approach fixed
 ```
+
+## Output
+
+Exact output of `python -m ml_failure_lab run post-outcome-feature`:
+
+```text
+Could the scorer have observed every feature at prediction time?
+
+approach=bad | prediction_inputs=[{'id': 0, 'prediction_time': 10, 'features': [{'name': 'sensor_level', 'available_at': 9, 'value': 0}, {'name': 'shift_index', 'available_at': 10, 'value': 0}, {'name': 'status_code', 'available_at': 11, 'value': 0}]}, {'id': 1, 'prediction_time': 20, 'features': [{'name': 'sensor_level', 'available_at': 19, 'value': 1}, {'name': 'shift_index', 'available_at': 20, 'value': 0}, {'name': 'status_code', 'available_at': 21, 'value': 4}]}, {'id': 2, 'prediction_time': 30, 'features': [{'name': 'sensor_level', 'available_at': 29, 'value': 0}, {'name': 'shift_index', 'available_at': 30, 'value': 1}, {'name': 'status_code', 'available_at': 31, 'value': 0}]}, {'id': 3, 'prediction_time': 40, 'features': [{'name': 'sensor_level', 'available_at': 39, 'value': 1}, {'name': 'shift_index', 'available_at': 40, 'value': 1}, {'name': 'status_code', 'available_at': 41, 'value': 4}]}] | predictions=[0, 1, 0, 1] | targets=[0, 1, 0, 1]
+approach=fixed | prediction_inputs=[{'id': 0, 'prediction_time': 10, 'features': [{'name': 'sensor_level', 'available_at': 9, 'value': 0}, {'name': 'shift_index', 'available_at': 10, 'value': 0}]}, {'id': 1, 'prediction_time': 20, 'features': [{'name': 'sensor_level', 'available_at': 19, 'value': 1}, {'name': 'shift_index', 'available_at': 20, 'value': 0}]}, {'id': 2, 'prediction_time': 30, 'features': [{'name': 'sensor_level', 'available_at': 29, 'value': 0}, {'name': 'shift_index', 'available_at': 30, 'value': 1}]}, {'id': 3, 'prediction_time': 40, 'features': [{'name': 'sensor_level', 'available_at': 39, 'value': 1}, {'name': 'shift_index', 'available_at': 40, 'value': 1}]}] | predictions=[0, 0, 0, 0] | targets=[0, 1, 0, 1]
+
+Requirement: Every input feature must be available at or before the prediction time.
+A harmless name can hide a status that encodes a future outcome.
+
+Limit: The threshold rule and outcomes are synthetic; this is an eligibility test.
+```

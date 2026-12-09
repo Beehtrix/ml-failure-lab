@@ -22,3 +22,19 @@ python -m ml_failure_lab run validation-target-encoding
 python -m ml_failure_lab verify validation-target-encoding --approach bad
 python -m ml_failure_lab verify validation-target-encoding --approach fixed
 ```
+
+## Output
+
+Exact output of `python -m ml_failure_lab run validation-target-encoding`:
+
+```text
+Could changing a validation label influence the validation encodings?
+
+approach=bad | fit_ids=[0, 1, 2, 3, 4, 5, 6] | validation_ids=[4, 5, 6] | means={'a': 0.5, 'b': 0.5, 'new': 1.0} | fallback=0.5714285714285714 | validation_values=[0.5, 0.5, 1.0]
+approach=fixed | fit_ids=[0, 1, 2, 3] | validation_ids=[4, 5, 6] | means={'a': 0.0, 'b': 0.5} | fallback=0.25 | validation_values=[0.0, 0.0, 0.25]
+
+Requirement: Fit the category means and fallback using only the training labels.
+Category a moves from 0 to 0.5 when validation labels enter the fit.
+
+Limit: This holdout example does not address out-of-fold training encodings.
+```

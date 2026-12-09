@@ -40,6 +40,22 @@ python -m ml_failure_lab verify different-comparison-records --approach fixed
 
 The incorrect check prints `FAIL` and exits with code 1. The corrected check prints `PASS` and exits with code 0. The run prints both comparisons and their actual measurements. Tests check the manually calculated MSE values and the evaluated IDs, rather than merely checking the approach label.
 
+## Output
+
+Exact output of `python -m ml_failure_lab run different-comparison-records`:
+
+```text
+Were candidates A and B scored on the same held-out records?
+
+approach=bad | candidate_a={'candidate': 'A', 'evaluated_records': ({'record_id': 101, 'target': 0.0, 'prediction': 0.0}, {'record_id': 102, 'target': 0.0, 'prediction': 0.0}, {'record_id': 103, 'target': 0.0, 'prediction': 0.0}), 'mse': 0.0} | candidate_b={'candidate': 'B', 'evaluated_records': ({'record_id': 101, 'target': 0.0, 'prediction': 1.0}, {'record_id': 102, 'target': 0.0, 'prediction': 1.0}, {'record_id': 103, 'target': 0.0, 'prediction': 1.0}, {'record_id': 104, 'target': 0.0, 'prediction': 1.0}), 'mse': 1.0} | paired_comparison_valid=False | apparent_winner=A
+approach=fixed | candidate_a={'candidate': 'A', 'evaluated_records': ({'record_id': 101, 'target': 0.0, 'prediction': 0.0}, {'record_id': 102, 'target': 0.0, 'prediction': 0.0}, {'record_id': 103, 'target': 0.0, 'prediction': 0.0}, {'record_id': 104, 'target': 0.0, 'prediction': 3.0}), 'mse': 2.25} | candidate_b={'candidate': 'B', 'evaluated_records': ({'record_id': 101, 'target': 0.0, 'prediction': 1.0}, {'record_id': 102, 'target': 0.0, 'prediction': 1.0}, {'record_id': 103, 'target': 0.0, 'prediction': 1.0}, {'record_id': 104, 'target': 0.0, 'prediction': 1.0}), 'mse': 1.0} | paired_comparison_valid=True | apparent_winner=B
+
+Requirement: A paired comparison must use the same evaluated record IDs and the same target for each ID, regardless of record order.
+Comparing A on only three easy records (MSE 0) against B on four (MSE 1) misleadingly favors A. On all four records, A's MSE is 2.25 and B's is 1; B performs better for this declared paired benchmark.
+
+Limit: These are synthetic stored predictions, not trained models. Separate independent test sets can be valid for other study designs; this check applies to a paired comparison on the same held-out records.
+```
+
 ## Limits and references
 
 This is a deliberately tiny paired benchmark with synthetic stored predictions and four records. It illustrates **comparison-set alignment**, not which model will generalize to other data. Studies using separate independent samples may be valid for other questions and statistical designs; those are not paired comparisons of predictions on identical held-out records.

@@ -54,6 +54,29 @@ eligible prediction time onward and check that its trailing feature is unchanged
 The table rounds means to four decimal places. Tests allow an absolute difference
 of `1e-12` for means with a fractional result to account for floating-point rounding.
 
+## Output
+
+Exact output of `python -m ml_failure_lab run future-rolling-feature`:
+
+```text
+Can a rolling mean be computed before the current observation arrives?
+
+approach=bad | prediction_time=1 | source_indices=[0, 1, 2] | source_times=[0, 1, 2] | mean=4
+approach=bad | prediction_time=2 | source_indices=[1, 2, 3] | source_times=[1, 2, 3] | mean=6
+approach=bad | prediction_time=3 | source_indices=[2, 3, 4] | source_times=[2, 3, 4] | mean=17.333333333333332
+approach=bad | prediction_time=4 | source_indices=[3, 4, 5] | source_times=[3, 4, 5] | mean=28.666666666666668
+approach=bad | prediction_time=5 | source_indices=[4, 5, 6] | source_times=[4, 5, 6] | mean=40
+approach=fixed | prediction_time=3 | source_indices=[0, 1, 2] | source_times=[0, 1, 2] | mean=4
+approach=fixed | prediction_time=4 | source_indices=[1, 2, 3] | source_times=[1, 2, 3] | mean=6
+approach=fixed | prediction_time=5 | source_indices=[2, 3, 4] | source_times=[2, 3, 4] | mean=17.333333333333332
+approach=fixed | prediction_time=6 | source_indices=[3, 4, 5] | source_times=[3, 4, 5] | mean=28.666666666666668
+
+Requirement: Every observation used must have a timestamp before prediction time.
+The centered mean at time 3 already reflects the jump at time 4. The trailing mean first reflects the jump at time 5. Prediction times without a complete window are omitted.
+
+Limit: This fixture assumes each observation arrives at the end of its timestamp. Real delays require actual availability times. Centered means can be used for retrospective smoothing once all source observations have arrived.
+```
+
 ## Limits
 
 The check assumes that the observation timestamps determine when the values

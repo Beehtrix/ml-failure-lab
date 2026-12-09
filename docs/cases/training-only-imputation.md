@@ -52,6 +52,22 @@ python -m ml_failure_lab verify training-only-imputation --approach fixed
 
 The `bad` verification exits with code 1, reporting that the imputer statistic was fitted as $43.333$ rather than the training-only statistic $15.0$. The `fixed` verification exits with code 0. Tests verify that imputed test values match expected ground truth under relative and absolute tolerances of $10^{-5}$ across multiple shifted fixtures.
 
+## Output
+
+Exact output of `python -m ml_failure_lab run training-only-imputation`:
+
+```text
+Did missing-value imputation fit statistics on training rows only?
+
+approach=bad | raw_test_values=[100.0, None] | imputed_test_values=[100.0, 43.333333333333336] | expected_test_values=[100.0, 15.0] | training_statistic=15.0 | applied_statistic=43.333333333333336 | reused_training_parameters=False
+approach=fixed | raw_test_values=[100.0, None] | imputed_test_values=[100.0, 15.0] | expected_test_values=[100.0, 15.0] | training_statistic=15.0 | applied_statistic=15.0 | reused_training_parameters=True
+
+Requirement: Imputation statistics must be fitted on training rows only without observing test records.
+Fitting an imputer on all rows pools test observations with training rows, leaking the pooled train/test mean (43.33) into the imputed values. Fitting on training rows only uses the training mean (15.00), preventing held-out data leakage.
+
+Limit: Fitting statistics on training rows only prevents data leakage, but mean imputation can bias estimates and distort relationships, especially when missingness is systematic.
+```
+
 ## Limits and reference
 
 Fitting imputation statistics strictly on training rows prevents held-out data leakage. However, mean imputation can bias estimates and distort relationships, especially when missingness is systematic.

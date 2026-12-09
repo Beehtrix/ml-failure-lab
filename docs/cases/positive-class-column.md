@@ -43,6 +43,22 @@ python -m ml_failure_lab verify positive-class-column --approach fixed
 
 The `bad` verification exits with code 1, reporting that probabilities were extracted for column 1 (class 7) when the declared positive class 2 is at column 0. The `fixed` verification exits with code 0. Tests verify that extracted probabilities match manual ground-truth values across both class indices and reject invalid inputs.
 
+## Output
+
+Exact output of `python -m ml_failure_lab run positive-class-column`:
+
+```text
+Do predicted event probabilities correspond to the declared positive class?
+
+approach=bad | declared_positive_class=2 | model_classes=[2, 7] | applied_class=7 | applied_column_index=1 | probabilities=[0.1178, 0.2676, 0.7324, 0.8822] | expected_probabilities=[0.8822, 0.7324, 0.2676, 0.1178] | class_matched=False
+approach=fixed | declared_positive_class=2 | model_classes=[2, 7] | applied_class=2 | applied_column_index=0 | probabilities=[0.8822, 0.7324, 0.2676, 0.1178] | expected_probabilities=[0.8822, 0.7324, 0.2676, 0.1178] | class_matched=True
+
+Requirement: Event probabilities must be selected by indexing the declared positive class in the model's actual class ordering.
+Unconditionally selecting column 1 outputs P(Y=7) while interpreting it as P(Y=2), inverting event probabilities. Resolving the column index from model.classes_ selects column 0, correctly reporting P(Y=2).
+
+Limit: Aligning the probability column to the declared class guarantees correct output interpretation, but it does not evaluate whether predicted probabilities are calibrated.
+```
+
 ## Limits and reference
 
 Dynamically resolving the probability column guarantees that downstream metrics and ranking operate on the intended class. However, it does not guarantee that predicted probabilities are well-calibrated.

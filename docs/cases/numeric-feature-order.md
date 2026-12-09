@@ -42,6 +42,22 @@ python -m ml_failure_lab verify numeric-feature-order --approach fixed
 
 The `bad` verification exits with code 1, reporting that column schema alignment was violated and the prediction was $12.0$. The `fixed` verification exits with code 0. Tests verify that the corrected prediction matches manual ground truth ($21.0$) within relative and absolute floating-point tolerance $10^{-5}$ (supporting near-zero predictions), validate columns before calculating expectations, and assert rejection policies for missing, duplicate, and extra feature names.
 
+## Output
+
+Exact output of `python -m ml_failure_lab run numeric-feature-order`:
+
+```text
+Did passing a NumPy array to prediction preserve the meaning of each numeric column?
+
+approach=bad | input_columns=['b', 'a'] | model_columns=['a', 'b'] | prediction=12.000000000000004 | expected_prediction=21.0 | columns_aligned=False
+approach=fixed | input_columns=['b', 'a'] | model_columns=['a', 'b'] | prediction=21.000000000000004 | expected_prediction=21.0 | columns_aligned=True
+
+Requirement: Input features must be aligned to the training schema column order before prediction.
+Passing test features as raw NumPy arrays silently drops column names. When the incoming column order ['b', 'a'] differs from training ['a', 'b'], the model computes 1*2 + 10*1 = 12 instead of 1*1 + 10*2 = 21. Aligning columns to the schema restores the correct prediction 21.
+
+Limit: This case concerns column alignment for numeric estimators accepting raw NumPy arrays. It does not address categorical encoding, feature scaling, or row shuffling.
+```
+
 ## Limits and reference
 
 This case demonstrates silent semantic failure when passing raw arrays to numeric estimators. Some pipelines or estimators (such as pandas DataFrame inputs in modern scikit-learn) track feature names internally; however, converting to raw NumPy arrays drops metadata and reintroduces this risk. This case applies to column order alignment; it does not replace categorical encoding validation or train-test row split checks.

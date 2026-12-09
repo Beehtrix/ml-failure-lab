@@ -1,5 +1,7 @@
 # Repeated entities in train and test
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sricharanreddycheruku/ml-failure-lab/blob/main/notebooks/group-leakage.ipynb)
+
 ## Question
 
 Can the reported test score tell us how a classifier behaves on entities absent from training?
@@ -37,6 +39,22 @@ python -m ml_failure_lab verify group-leakage --approach fixed
 The check computes the intersection of the training and test entity-ID sets. An intersection is the set of IDs present in both. For an evaluation of unseen entities, that intersection must be empty.
 
 The `bad` verification exits with 1. The `fixed` verification exits with 0. The tests confirm both outcomes.
+
+## Output
+
+Exact output of `python -m ml_failure_lab run group-leakage`:
+
+```text
+Does this evaluation measure predictions for previously unseen entities?
+
+approach=bad | accuracy=1.0 | train_records=40 | test_records=40 | overlapping_entities=40
+approach=fixed | accuracy=0.5 | train_records=60 | test_records=20 | overlapping_entities=0
+
+Requirement: Train and test entity IDs must be disjoint for this task.
+The record split recognizes entities already present in training. The group split evaluates new entities. These scores answer different questions.
+
+Limit: The exact 100% and 50% scores belong to this deliberately balanced toy fixture.
+```
 
 ## Limits and reference
 

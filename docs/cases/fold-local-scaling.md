@@ -23,3 +23,19 @@ python -m ml_failure_lab run fold-local-scaling
 python -m ml_failure_lab verify fold-local-scaling --approach bad
 python -m ml_failure_lab verify fold-local-scaling --approach fixed
 ```
+
+## Output
+
+Exact output of `python -m ml_failure_lab run fold-local-scaling`:
+
+```text
+Were scaling parameters fitted without the fold's validation rows?
+
+approach=bad | folds=[{'fit_ids': [0, 1, 2, 3, 4, 5], 'validation_ids': [0, 1], 'training_mean': 77.5, 'fitted_mean': 52.0, 'validation_transformed': [-1.0394457766726048, -0.9994670929544278]}, {'fit_ids': [0, 1, 2, 3, 4, 5], 'validation_ids': [2, 3], 'training_mean': 52.0, 'fitted_mean': 52.0, 'validation_transformed': [-0.9594884092362507, 0.9594884092362507]}, {'fit_ids': [0, 1, 2, 3, 4, 5], 'validation_ids': [4, 5], 'training_mean': 26.5, 'fitted_mean': 52.0, 'validation_transformed': [0.9994670929544278, 1.0394457766726048]}]
+approach=fixed | folds=[{'fit_ids': [2, 3, 4, 5], 'validation_ids': [0, 1], 'training_mean': 77.5, 'fitted_mean': 77.5, 'validation_transformed': [-1.8252987247988919, -1.7781942415782754]}, {'fit_ids': [0, 1, 4, 5], 'validation_ids': [2, 3], 'training_mean': 52.0, 'fitted_mean': 52.0, 'validation_transformed': [-0.9409955968533877, 0.9409955968533877]}, {'fit_ids': [0, 1, 2, 3], 'validation_ids': [4, 5], 'training_mean': 26.5, 'fitted_mean': 26.5, 'validation_transformed': [1.7781942415782754, 1.8252987247988919]}]
+
+Requirement: Every scaler sees only the corresponding fold's training rows.
+A global mean of 52 conceals fold-specific shifts in the inputs.
+
+Limit: With a different estimator or split, the score effect may differ.
+```

@@ -40,6 +40,22 @@ python -m ml_failure_lab verify source-image-split --approach fixed
 
 The `bad` approach should fail verification, while the `fixed` approach should pass.
 
+## Output
+
+Exact output of `python -m ml_failure_lab run source-image-split`:
+
+```text
+Does this evaluation measure performance on previously unseen source images?
+
+approach=bad | train_images=6 | test_images=6 | overlapping_source_ids=4
+approach=fixed | train_images=6 | test_images=6 | overlapping_source_ids=0
+
+Requirement: Train and test source IDs must be disjoint when evaluating new source images.
+Randomly splitting augmented images can place different versions of the same source image in both splits. Splitting by source ID keeps all versions of each source together.
+
+Limit: This toy fixture demonstrates the split requirement only. A corrected split does not necessarily produce a higher evaluation score.
+```
+
 ## Tests
 
 The tests reject the random row split and accept the source-based split. They also check that the incorrect split shares source IDs and that the corrected split has none in common.

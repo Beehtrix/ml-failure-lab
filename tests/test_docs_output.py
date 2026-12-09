@@ -58,3 +58,15 @@ def test_documented_percentages_and_decimals_appear_in_measurements(name):
         digits = claim.rstrip("%").partition(".")[2]
         value = float(claim.rstrip("%"))
         assert any(round(item, len(digits)) == value for item in found), claim
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_output_section_matches_cli_output(name, capsys):
+    section = re.search(r"^## Output\n(.*?)(?=^## |\Z)", doc_text(name), re.M | re.S)
+    assert section, "missing Output heading"
+    block = re.search(r"```text\n(.*?)\n```", section.group(1), re.S)
+    assert block, "missing text block under Output"
+    assert main(["run", name]) == 0
+    real = capsys.readouterr().out
+    strip = lambda text: [line.rstrip() for line in text.strip().splitlines()]  # noqa: E731
+    assert strip(block.group(1)) == strip(real)

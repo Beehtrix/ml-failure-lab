@@ -24,6 +24,22 @@ python -m ml_failure_lab verify unequal-batch-metrics --approach fixed
 
 Measured output for these arrays is 50% for `bad` and 90% for `fixed`, with nine correct records out of ten in both reports. The bad verification exits 1; the fixed verification exits 0. Verification independently compares the reported value with scikit-learn accuracy over concatenated arrays, using absolute tolerance `1e-12` and zero relative tolerance for floating-point arithmetic. Tests also count matches manually and repartition the same records into batches of different sizes, including empty batches. Correct record accuracy must stay at 90%.
 
+## Output
+
+Exact output of `python -m ml_failure_lab run unequal-batch-metrics`:
+
+```text
+Does averaging unequal batch accuracies give accuracy over all records?
+
+approach=bad | accuracy=0.5 | correct_records=9 | total_records=10 | batch_accuracies=[1.0, 0.0]
+approach=fixed | accuracy=0.9 | correct_records=9 | total_records=10 | batch_accuracies=[1.0, 0.0]
+
+Requirement: Accuracy must count correct predictions over all evaluated records.
+Nine correct predictions in a batch of nine and zero in a batch of one give 50% mean batch accuracy, but 9/10 = 90% record accuracy. The predictions did not change; only the aggregation did.
+
+Limit: Equal weighting of batches can answer a different question. This correction applies to record accuracy, not averaging non-additive metrics such as F1 or AUC.
+```
+
 ## Limits and reference
 
 Equal weighting of batches is a valid alternative estimand (the quantity being measured) when the question is the average batch's accuracy. It is not the requested record accuracy here. This correction does not imply that batch F1 or AUC should be averaged with record weights: those metrics are not additive counts. The tiny fixture demonstrates an aggregation error, not real-world model performance.

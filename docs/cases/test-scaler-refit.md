@@ -48,6 +48,22 @@ python -m ml_failure_lab verify test-scaler-refit --approach fixed
 
 The `bad` verification exits with code 1, reporting that test data was transformed with test-specific parameters ($\mu = 11.0, \sigma = 1.0$) rather than training parameters ($\mu = 1.0, \sigma = 1.0$). The `fixed` verification exits with code 0. Tests verify that transformed test values match manual ground-truth calculations under relative and absolute tolerances of $10^{-5}$ across multiple shifted fixtures.
 
+## Output
+
+Exact output of `python -m ml_failure_lab run test-scaler-refit`:
+
+```text
+Did test preprocessing preserve the training scale and origin?
+
+approach=bad | raw_test_values=[10.0, 12.0] | transformed_values=[-1.0, 1.0] | expected_transformed_values=[9.0, 11.0] | training_mean=1.0 | training_scale=1.0 | applied_mean=11.0 | applied_scale=1.0 | predictions=[0, 0] | expected_predictions=[1, 1] | reused_training_parameters=False
+approach=fixed | raw_test_values=[10.0, 12.0] | transformed_values=[9.0, 11.0] | expected_transformed_values=[9.0, 11.0] | training_mean=1.0 | training_scale=1.0 | applied_mean=1.0 | applied_scale=1.0 | predictions=[1, 1] | expected_predictions=[1, 1] | reused_training_parameters=True
+
+Requirement: Test inputs must be transformed using parameters fitted on training data.
+Refitting a StandardScaler on test inputs maps [10, 12] to [-1, 1], shifting the coordinate frame so large values appear near zero. Reusing the training scaler (mean=1, scale=1) yields [9, 11], preserving the feature's meaning.
+
+Limit: Reusing the training scaler guarantees consistent coordinates, but it does not remove underlying distribution shift or guarantee model generalization.
+```
+
 ## Limits and reference
 
 Reusing training transformers ensures consistent feature semantics between training and inference. However, consistent scaling does not eliminate covariate shift or guarantee that an estimator will generalize accurately to out-of-distribution inputs.

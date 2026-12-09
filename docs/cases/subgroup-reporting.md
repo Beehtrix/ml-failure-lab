@@ -23,3 +23,19 @@ python -m ml_failure_lab run subgroup-reporting
 python -m ml_failure_lab verify subgroup-reporting --approach bad
 python -m ml_failure_lab verify subgroup-reporting --approach fixed
 ```
+
+## Output
+
+Exact output of `python -m ml_failure_lab run subgroup-reporting`:
+
+```text
+Does the evaluation describe both predefined groups?
+
+approach=bad | count=24 | accuracy=0.8333333333333334 | groups={}
+approach=fixed | count=24 | accuracy=0.8333333333333334 | groups={'A': {'support': 20, 'accuracy': 1.0}, 'B': {'support': 4, 'accuracy': 0.0}}
+
+Requirement: Report support and accuracy for both declared groups.
+Twenty correct predictions hide four errors concentrated in group B.
+
+Limit: Small group scores here illustrate reporting, not population performance.
+```

@@ -1,5 +1,7 @@
 # Choosing features using held-out labels
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sricharanreddycheruku/ml-failure-lab/blob/main/notebooks/feature-selection.ipynb)
+
 ## Question
 
 Did the feature-selection step read information reserved for final evaluation?
@@ -29,6 +31,26 @@ python -m ml_failure_lab verify feature-selection --approach fixed
 ```
 
 The run compares three seeds. Read the reported scores from your actual execution. Library versions and numerical behavior can change the values; the fit-membership requirement remains the same.
+
+## Output
+
+Exact output of `python -m ml_failure_lab run feature-selection`:
+
+```text
+Did choosing features use any labels reserved for final evaluation?
+
+approach=bad | seed=42 | accuracy=0.76 | test_rows_used_to_fit_selector=50
+approach=fixed | seed=42 | accuracy=0.54 | test_rows_used_to_fit_selector=0
+approach=bad | seed=43 | accuracy=0.72 | test_rows_used_to_fit_selector=50
+approach=fixed | seed=43 | accuracy=0.48 | test_rows_used_to_fit_selector=0
+approach=bad | seed=44 | accuracy=0.74 | test_rows_used_to_fit_selector=50
+approach=fixed | seed=44 | accuracy=0.52 | test_rows_used_to_fit_selector=0
+
+Requirement: The selector must fit only on training data.
+The bad selector examines held-out labels while choosing features. The fixed selector learns from training rows only. The requirement is about data access, not which run happens to produce the larger score.
+
+Limit: Three seeds illustrate one synthetic setup. They do not prove a universal score gap or replace checking preprocessing inside each cross-validation fold.
+```
 
 ## Limits and reference
 

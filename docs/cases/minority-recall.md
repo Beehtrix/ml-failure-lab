@@ -1,5 +1,7 @@
 # High accuracy with no minority detections
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sricharanreddycheruku/ml-failure-lab/blob/main/notebooks/minority-recall.ipynb)
+
 ## Question
 
 Does the accuracy report tell us whether the model detects the rare target class?
@@ -41,6 +43,22 @@ python -m ml_failure_lab verify minority-recall --approach fixed
 ```
 
 The check requires minority recall and support for this declared task. It rejects the incomplete report.
+
+## Output
+
+Exact output of `python -m ml_failure_lab run minority-recall`:
+
+```text
+Does this accuracy report tell us whether the rare target class is detected?
+
+approach=bad | accuracy=0.99
+approach=fixed | accuracy=0.99 | minority_recall=0.0 | balanced_accuracy=0.5 | actual_minority_records=5 | detected_minority_records=0
+
+Requirement: For this detection task, report minority recall and the number of examples.
+Both reports describe the same majority-class model. It gets 99% accuracy and detects none of the five minority examples. The correction improves the report; it does not improve the classifier.
+
+Limit: Metric choice depends on the task and error costs. This example does not claim that accuracy is always unsuitable for imbalanced data.
+```
 
 ## Limits and reference
 

@@ -11,7 +11,7 @@ ml-failure-lab run group-leakage
 ml-failure-lab verify group-leakage --approach bad
 ```
 
-`run` prints the incorrect and corrected measurements. `verify` exits 1 when the approach breaks the declared requirement and 0 when it meets it. To inspect your own train and test CSV files, see [Check your split](checking-your-split.md).
+`run` prints the incorrect and corrected measurements. `verify` exits 1 when the approach breaks the declared requirement and 0 when it meets it. To inspect your own train and test CSV files, see [Check your split](checking-your-split.md) ([open in Colab](https://colab.research.google.com/github/sricharanreddycheruku/ml-failure-lab/blob/main/notebooks/check-your-split.ipynb)).
 
 ## Cases
 
