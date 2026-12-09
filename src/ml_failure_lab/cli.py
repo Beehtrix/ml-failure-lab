@@ -44,8 +44,6 @@ def main(argv: list[str] | None = None) -> int:
             )
         except (OSError, UnicodeError, csv.Error, ValueError) as error:
             parser.exit(2, f"Invalid split input: {error}\n")
-        # Kept outside the printing branches: the exit code below needs it for
-        # --json too, where the report is serialized instead of inspected.
         time_order = result["time_order"]
         if args.json:
             print(json.dumps(result, indent=2))
@@ -63,14 +61,7 @@ def main(argv: list[str] | None = None) -> int:
                 if time_order["overlapping"]:
                     print("Time order: training rows are not all earlier than test rows")
             print(result["limitation"])
-        # Exit with code 1 when:
-        # - --require-new-ids is used and there are shared IDs (existing behavior)
-        # - --time-column is used and training times overlap with test times (new behavior)
-        fail_new_ids = args.require_new_ids and result["shared_ids"] > 0
-        fail_time_order = (
-            args.time_column is not None and time_order is not None and time_order["overlapping"]
-        )
-        return int(fail_new_ids or fail_time_order)
+        return int(result["status"] == "FAIL")
     if args.command == "list":
         for name in CASES:
             print(name)

@@ -92,6 +92,11 @@ def check_split(
             "earliest_test": earliest_test.isoformat(),
             "overlapping": latest_train >= earliest_test,
         }
+    requirements = [
+        *(["new IDs"] if require_new_ids else []),
+        *(["time order"] if time_order else []),
+    ]
+    failed = (require_new_ids and shared) or (time_order and time_order["overlapping"])
     return {
         "train_rows": len(train),
         "test_rows": len(test),
@@ -101,8 +106,8 @@ def check_split(
         "affected_test_rows": sum(row[id_column] in shared for row in test),
         "exact_feature_overlap": feature_overlap,
         "time_order": time_order,
-        "requirement": "new IDs" if require_new_ids else "inspect only",
-        "status": "FAIL" if require_new_ids and shared else "PASS" if require_new_ids else "INFO",
+        "requirement": " and ".join(requirements) or "inspect only",
+        "status": ("FAIL" if failed else "PASS") if requirements else "INFO",
         "limitation": (
             "Only the selected IDs and exact CSV feature strings are compared. "
             "Matching feature values can occur in independent records. "

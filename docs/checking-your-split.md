@@ -23,6 +23,8 @@ The first command exits 1. It finds one shared source ID affecting one test reco
 
 Without `--require-new-ids`, the command only reports observations and exits 0. Shared IDs can be appropriate when predicting new observations of known people or devices. With the flag, a shared ID violates the new-source requirement and exits 1. Invalid files exit 2, including empty data, missing columns, blank checked values or malformed records.
 
+With `--time-column`, training times must all be earlier than test times. Overlapping times exit 1. The report's `requirement` names what was checked (`new IDs`, `time order`, `new IDs and time order`, or `inspect only`), and `status` is `FAIL` if any named requirement is violated, `PASS` if all are met, and `INFO` when none was requested. The exit code is 1 exactly when `status` is `FAIL`.
+
 Matching feature values are informational. Two independent records can have identical measurements, so their presence is not proof of leakage. Conversely, changed or augmented versions can have different values while sharing a source. ID quality matters.
 
 ## Limits

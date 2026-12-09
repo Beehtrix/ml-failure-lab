@@ -305,3 +305,61 @@ def test_bom_and_crlf_csv_matches_plain_utf8(tmp_path):
     assert bom_report["train_rows"] == 1
     assert bom_report["shared_ids"] == 1
     assert bom_report["affected_test_rows"] == 1
+
+
+def time_split(tmp_path, train_day, test_day, train_id="train-1", test_id="test-1"):
+    header = ("source_id", "observed_at")
+    train = write_csv(tmp_path / "train.csv", [(train_id, train_day)], header=header)
+    test = write_csv(tmp_path / "test.csv", [(test_id, test_day)], header=header)
+    return train, test
+
+
+def test_time_order_failure_sets_status_and_requirement(tmp_path):
+    train, test = time_split(tmp_path, "2026-05-02", "2026-05-01")
+
+    report = check_split(train, test, "source_id", time_column="observed_at")
+
+    assert report["requirement"] == "time order"
+    assert report["status"] == "FAIL"
+
+
+def test_time_order_pass_sets_status(tmp_path):
+    train, test = time_split(tmp_path, "2026-05-01", "2026-05-02")
+
+    report = check_split(train, test, "source_id", time_column="observed_at")
+
+    assert report["requirement"] == "time order"
+    assert report["status"] == "PASS"
+
+
+@pytest.mark.parametrize(
+    ("train_day", "test_id", "status"),
+    [
+        ("2026-05-01", "test-1", "PASS"),
+        ("2026-05-03", "test-1", "FAIL"),
+        ("2026-05-01", "train-1", "FAIL"),
+    ],
+)
+def test_combined_requirements_fail_if_either_is_violated(tmp_path, train_day, test_id, status):
+    train, test = time_split(tmp_path, train_day, "2026-05-02", test_id=test_id)
+
+    report = check_split(train, test, "source_id", require_new_ids=True, time_column="observed_at")
+
+    assert report["requirement"] == "new IDs and time order"
+    assert report["status"] == status
+
+
+def test_cli_exit_code_matches_json_status_for_time_order(tmp_path):
+    train, test = time_split(tmp_path, "2026-05-02", "2026-05-01")
+    args = ["check-split", str(train), str(test), "--id-column", "source_id"]
+    args += ["--time-column", "observed_at", "--json"]
+
+    result = subprocess.run(
+        [sys.executable, "-m", "ml_failure_lab", *args],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert result.returncode == 1
+    assert json.loads(result.stdout)["status"] == "FAIL"
