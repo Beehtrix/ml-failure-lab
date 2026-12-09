@@ -32,8 +32,6 @@ Read the [documentation site](https://sricharanreddycheruku.github.io/ml-failure
 
 Both results come from the same small synthetic example. The second split measures performance on new people.
 
-Small Python experiments that reveal misleading ML results, explain the cause, and test the correction.
-
 Start with a question: **does 100% test accuracy mean this model works for people it has never seen?** The first experiment gets 100% by recognizing repeated fictional people. Holding out whole people changes the question and the result.
 
 Every case includes an incorrect approach, a correction, measured output, and a test for the declared requirement. The examples use synthetic data and run on a CPU. No dataset download, GPU, paid API, or account is needed to run them.
@@ -189,6 +187,12 @@ uv run python -m pytest -q
 ```
 
 The pip workflow above resolves versions within the package's supported dependency ranges. Use the lock when you want the recorded resolution.
+
+## Contributors
+
+Thank you to everyone who has added cases, fixed bugs or improved the docs.
+
+[![Contributors](https://contrib.rocks/image?repo=sricharanreddycheruku/ml-failure-lab)](https://github.com/sricharanreddycheruku/ml-failure-lab/graphs/contributors)
 
 ## Scope and references
 
