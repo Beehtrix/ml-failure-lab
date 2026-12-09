@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ML failure lab"
+abstract: "Small, runnable ML evaluation failures, each with a correction and a test of the stated requirement."
+type: software
+authors:
+  - name: "Sri Charan Reddy Cheruku"
+license: MIT
+repository-code: "https://github.com/sricharanreddycheruku/ml-failure-lab"
+url: "https://sricharanreddycheruku.github.io/ml-failure-lab/"
+version: 0.3.0
+date-released: 2026-12-10
