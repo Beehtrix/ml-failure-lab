@@ -21,6 +21,7 @@ ml-failure-lab verify group-leakage --approach bad
 | [training-as-test](cases/training-as-test.md) | Did a generalization score use only unseen records? |
 | [feature-selection](cases/feature-selection.md) | Did choosing features use held-out labels? |
 | [validation-target-encoding](cases/validation-target-encoding.md) | Can validation labels change the values given to the model? |
+| [tuning-on-test](cases/tuning-on-test.md) | Did the final test records choose the hyperparameter they then report? |
 | [minority-recall](cases/minority-recall.md) | Does the model detect the rare target class? |
 | [subgroup-reporting](cases/subgroup-reporting.md) | Does the aggregate describe each predefined group? |
 | [source-image-split](cases/source-image-split.md) | Do augmented versions of the same source image leak across the train/test split? |

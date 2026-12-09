@@ -57,5 +57,6 @@ nav:
       - Unequal batch metrics: cases/unequal-batch-metrics.md
       - Positive class column: cases/positive-class-column.md
       - MSE broadcasting: cases/mse-broadcasting.md
+      - Tuning on test: cases/tuning-on-test.md
   - Contribution map: contribution-map.md
   - Roadmap: roadmap.md
