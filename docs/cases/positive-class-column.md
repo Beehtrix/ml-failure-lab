@@ -22,7 +22,7 @@ In the incorrect workflow, code unconditionally selects column 1:
 
 $$\text{probs}_{\text{bad}} = \text{model.predict\_proba}(X)[:, 1]$$
 
-This extracts $P(Y=7)$ while labeling and interpreting the output as $P(Y=2)$, inverting the probability spectrum. For an observation with feature $x = -2.0$ where $P(Y=2) \approx 0.9095$ and $P(Y=7) \approx 0.0905$, the bad approach outputs $0.0905$ for class 2.
+This extracts $P(Y=7)$ while labeling and interpreting the output as $P(Y=2)$, inverting the probability spectrum. For an observation with feature $x = -2.0$ where $P(Y=2) \approx 0.8822$ and $P(Y=7) \approx 0.1178$, the bad approach outputs $0.1178$ for class 2.
 
 The correction resolves the column index of the declared positive class from `model.classes_`:
 
