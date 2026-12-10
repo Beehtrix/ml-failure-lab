@@ -70,6 +70,6 @@ The `bad` verification should fail intentionally. The complete test suite should
 
 Commit your change, push your branch to your fork, and open a pull request against this repository's `main` branch. Use the PR template to describe the failure and the commands you actually ran.
 
-The maintainer aims to acknowledge contributions within one day and review them within two days when available. This is a review target, not a guarantee. If a contribution needs a scientific correction, we will explain the missing assumption or failing condition.
+If you found the project useful while contributing, starring the repository helps other learners find it. This is a review target, not a guarantee. If a contribution needs a scientific correction, we will explain the missing assumption or failing condition.
 
 Contributions are distributed under this project's MIT license. Submit only work and data you have the right to share. Follow the [code of conduct](CODE_OF_CONDUCT.md).
