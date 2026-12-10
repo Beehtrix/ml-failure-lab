@@ -1,0 +1,27 @@
+name: Sync
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  issues:
+    types: [opened, reopened, edited]
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+  schedule:
+    - cron: "7,37 * * * *"
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.event_name == 'schedule' || github.actor != github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          TARGET: ${{ secrets.SYNC_TARGET }}
+        run: gh api -X POST "repos/$TARGET/dispatches" -f event_type=sync > /dev/null
