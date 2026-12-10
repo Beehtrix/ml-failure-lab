@@ -24,9 +24,15 @@ def parse_timestamp(path: Path, line: int, value: str) -> datetime:
 
 def read_rows(
     path: Path, columns: list[str], time_column: str | None = None
-) -> tuple[list[dict[str, str]], list[datetime]]:
-    """Read the checked columns, and the time column when one is declared."""
+) -> tuple[int, set[str], Counter, Counter, datetime | None, datetime | None]:
+    """Stream checked columns, retaining only IDs, feature counts, and time bounds."""
     wanted = [*columns, *([time_column] if time_column else [])]
+    identifiers: set[str] = set()
+    identifier_counts: Counter = Counter()
+    feature_counts: Counter = Counter()
+    row_count = 0
+    earliest_time = None
+    latest_time = None
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream, strict=True)
         header = reader.fieldnames
@@ -35,20 +41,24 @@ def read_rows(
         missing = set(wanted) - set(header)
         if missing:
             raise ValueError(f"{path.name}: missing columns: {', '.join(sorted(missing))}.")
-        rows = []
-        moments = []
         for row in reader:
             line = reader.line_num
             if None in row or any(value is None for value in row.values()):
                 raise ValueError(f"{path.name}: malformed CSV record at line {line}.")
             if any(not row[column].strip() for column in wanted):
                 raise ValueError(f"{path.name}: blank checked value at line {line}.")
+            row_count += 1
+            identifiers.add(row[columns[0]])
+            identifier_counts[row[columns[0]]] += 1
+            if len(columns) > 1:
+                feature_counts[tuple(row[column] for column in columns[1:])] += 1
             if time_column:
-                moments.append(parse_timestamp(path, line, row[time_column]))
-            rows.append(row)
-        if not rows:
+                moment = parse_timestamp(path, line, row[time_column])
+                earliest_time = moment if earliest_time is None else min(earliest_time, moment)
+                latest_time = moment if latest_time is None else max(latest_time, moment)
+        if not row_count:
             raise ValueError(f"{path.name}: evaluation needs nonempty train and test files.")
-        return rows, moments
+    return row_count, identifiers, identifier_counts, feature_counts, latest_time, earliest_time
 
 
 def check_split(
@@ -65,15 +75,15 @@ def check_split(
     if time_column is not None and (time_column == id_column or time_column in features):
         raise ValueError("The time column must be its own column.")
     columns = [id_column, *features]
-    train, train_times = read_rows(train_path, columns, time_column)
-    test, test_times = read_rows(test_path, columns, time_column)
-    train_ids = {row[id_column] for row in train}
-    test_ids = {row[id_column] for row in test}
+    train_rows, train_ids, _, train_counts, latest_train, _ = read_rows(
+        train_path, columns, time_column
+    )
+    test_rows, test_ids, test_id_counts, test_counts, _, earliest_test = read_rows(
+        test_path, columns, time_column
+    )
     shared = train_ids & test_ids
     feature_overlap = None
     if features:
-        train_counts = Counter(tuple(row[column] for column in features) for row in train)
-        test_counts = Counter(tuple(row[column] for column in features) for row in test)
         repeated = train_counts.keys() & test_counts.keys()
         feature_overlap = {
             "distinct_shared_rows": len(repeated),
@@ -84,8 +94,6 @@ def check_split(
         }
     time_order = None
     if time_column:
-        latest_train = max(train_times)
-        earliest_test = min(test_times)
         time_order = {
             "column": time_column,
             "latest_train": latest_train.isoformat(),
@@ -98,12 +106,12 @@ def check_split(
     ]
     failed = (require_new_ids and shared) or (time_order and time_order["overlapping"])
     return {
-        "train_rows": len(train),
-        "test_rows": len(test),
+        "train_rows": train_rows,
+        "test_rows": test_rows,
         "train_unique_ids": len(train_ids),
         "test_unique_ids": len(test_ids),
         "shared_ids": len(shared),
-        "affected_test_rows": sum(row[id_column] in shared for row in test),
+        "affected_test_rows": sum(test_id_counts[identifier] for identifier in shared),
         "exact_feature_overlap": feature_overlap,
         "time_order": time_order,
         "requirement": " and ".join(requirements) or "inspect only",

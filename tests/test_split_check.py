@@ -197,6 +197,29 @@ def test_repeated_complete_feature_rows_are_counted(tmp_path):
     }
 
 
+def test_streamed_counts_preserve_repeated_ids_and_feature_rows_on_both_sides(tmp_path):
+    train = write_csv(
+        tmp_path / "train.csv",
+        [("A", "red"), ("A", "red"), ("B", "blue")],
+    )
+    test = write_csv(
+        tmp_path / "test.csv",
+        [("A", "red"), ("C", "red"), ("C", "blue")],
+    )
+
+    report = check_split(train, test, "source_id", ["feature"])
+
+    assert report["train_rows"] == 3
+    assert report["test_rows"] == 3
+    assert report["shared_ids"] == 1
+    assert report["affected_test_rows"] == 1
+    assert report["exact_feature_overlap"] == {
+        "distinct_shared_rows": 2,
+        "affected_test_rows": 3,
+        "matching_train_test_pairs": 5,
+    }
+
+
 def test_time_column_reports_latest_train_and_earliest_test(tmp_path):
     header = ("source_id", "feature", "observed_at")
     train = write_csv(
