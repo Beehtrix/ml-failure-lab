@@ -20,3 +20,31 @@ def test_declared_report_requires_original_ids_once_each():
     case.verify("fixed")
     weighted = case.report("bad", "balanced_class_report")
     case.require_report_population(weighted)
+
+
+def test_report_population_rejects_a_dropped_id():
+    result = case.report("fixed")
+    result["scored_ids"] = result["scored_ids"][:-1]
+    with pytest.raises(ValueError, match="exactly once"):
+        case.require_report_population(result)
+
+
+def test_report_population_rejects_a_duplicated_negative():
+    result = case.report("fixed")
+    result["scored_ids"] = result["scored_ids"] + [result["scored_ids"][0]]
+    with pytest.raises(ValueError, match="exactly once"):
+        case.require_report_population(result)
+
+
+def test_balanced_purpose_cannot_declare_unit_weight():
+    result = case.report("fixed", case.BALANCED_REPORT)
+    result["positive_record_weight"] = 1
+    with pytest.raises(ValueError, match="declared together"):
+        case.require_report_population(result)
+
+
+def test_original_purpose_cannot_declare_the_balanced_weight():
+    result = case.report("fixed")
+    result["positive_record_weight"] = 9
+    with pytest.raises(ValueError, match="declared together"):
+        case.require_report_population(result)
