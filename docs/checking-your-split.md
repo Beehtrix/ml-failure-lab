@@ -10,6 +10,12 @@ python -m ml_failure_lab check-split train.csv test.csv --id-column source_id --
 
 The report counts shared IDs and affected test records. The selected feature columns are also compared as exact CSV strings. It reports how many distinct feature rows occur in both files, how many test rows are affected, and how many train/test row pairs match. Counts are reported without exposing the identifier values or feature values.
 
+Add `--label-column` when you want to inspect class coverage as well. The report includes the count of each class in the training and test files, plus `missing_in_test` and `missing_in_train` lists. For example, a rare class present in training but absent from test is reported in `missing_in_test`. This is an informational check: it does not change the command's status or exit code. Class names are included only when you explicitly request this option; the report is unchanged when it is omitted.
+
+```text
+python -m ml_failure_lab check-split train.csv test.csv --id-column source_id --label-column target --json
+```
+
 ## Try the supplied files
 
 ```text
@@ -29,6 +35,6 @@ Matching feature values are informational. Two independent records can have iden
 
 ## Limits
 
-This checks only identifiers and exact strings in the columns you select. `1` and `1.0` do not match. It does not check approximate duplicates, label availability, fitted preprocessing, model selection or whether IDs were assigned correctly. Passing the selected ID requirement does not certify the whole evaluation.
+This checks only identifiers and exact strings in the columns you select. `1` and `1.0` do not match. It does not check approximate duplicates, whether labels were available at prediction time, fitted preprocessing, model selection or whether IDs were assigned correctly. Passing the selected ID requirement does not certify the whole evaluation.
 
-Both files are loaded into memory. Use this for manageable CSV files, not streaming or very large datasets. Blank checked features must be addressed explicitly before running the check. No new dependencies are needed.
+Both files are processed in a streaming pass. The checker retains unique IDs, exact feature-row counts, optional class counts, and time bounds rather than complete row lists; memory use therefore grows with the number of distinct checked values. Very high-cardinality files can still require substantial memory. Blank checked features must be addressed explicitly before running the check. No new dependencies are needed.
