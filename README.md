@@ -190,7 +190,7 @@ The pip workflow above resolves versions within the package's supported dependen
 
 ## Contributors
 
-Thank you to everyone who has added cases, fixed bugs or improved the docs.
+Thank you to everyone who has added cases, fixed bugs or improved the docs. If the lab helped you, a star helps other people find it.
 
 [![Contributors](https://contrib.rocks/image?repo=sricharanreddycheruku/ml-failure-lab)](https://github.com/sricharanreddycheruku/ml-failure-lab/graphs/contributors)
 
