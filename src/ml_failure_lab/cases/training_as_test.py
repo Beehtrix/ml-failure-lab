@@ -29,7 +29,12 @@ def report(approach: str, seed: int = 11) -> dict:
     return result
 
 
+ROLES = ("holdout", "training")
+
+
 def require_disjoint_ids(fit_ids: list[int], score_ids: list[int], role: str) -> None:
+    if role not in ROLES:
+        raise ValueError(f"Unknown role {role!r}; use {', '.join(repr(name) for name in ROLES)}.")
     if role == "holdout" and (shared := set(fit_ids).intersection(score_ids)):
         raise ValueError(f"Fit and held-out records overlap ({len(shared)} IDs).")
 

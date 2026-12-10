@@ -22,3 +22,10 @@ def test_explicit_training_accuracy_is_valid_but_cannot_be_called_holdout():
     with pytest.raises(ValueError, match="overlap"):
         case.verify("bad")
     case.verify("fixed")
+
+
+@pytest.mark.parametrize("role", ["hold-out", "Holdout", "test", ""])
+def test_unknown_role_is_rejected_instead_of_trusted(role):
+    bad = case.report("bad")
+    with pytest.raises(ValueError, match="Unknown role"):
+        case.require_disjoint_ids(bad["fit_ids"], bad["evaluation_ids"], role)
