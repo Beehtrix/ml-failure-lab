@@ -9,6 +9,14 @@ def fixture() -> tuple[np.ndarray, np.ndarray]:
     return target, prediction
 
 
+def broadcast_mse(target: np.ndarray, prediction: np.ndarray) -> float:
+    """MSE with no shape check, so NumPy broadcasting applies silently."""
+    target = np.asarray(target)
+    prediction = np.asarray(prediction)
+
+    return float(np.mean((target - prediction) ** 2))
+
+
 def mse(target: np.ndarray, prediction: np.ndarray) -> float:
     target = np.asarray(target)
     prediction = np.asarray(prediction)
@@ -19,10 +27,31 @@ def mse(target: np.ndarray, prediction: np.ndarray) -> float:
     return float(np.mean((target - prediction) ** 2))
 
 
+def check_broadcast_mismatch(target: np.ndarray, prediction: np.ndarray) -> None:
+    """Raise only when the unchecked result differs from the element-wise MSE.
+
+    Same-shape inputs broadcast to nothing, so this comparison agrees with
+    itself and the check stays quiet.
+    """
+    target = np.asarray(target)
+    prediction = np.asarray(prediction)
+
+    broadcasted = broadcast_mse(target, prediction)
+    elementwise = mse(target, prediction.reshape(target.shape))
+
+    if np.isclose(broadcasted, elementwise):
+        return
+
+    raise ValueError(
+        "Incorrect approach silently accepts mismatched shapes: "
+        f"broadcast MSE {broadcasted:.4f} differs from element-wise MSE {elementwise:.4f}."
+    )
+
+
 def run() -> dict:
     target, prediction = fixture()
 
-    bad_mse = float(np.mean((target - prediction) ** 2))
+    bad_mse = broadcast_mse(target, prediction)
 
     fixed_prediction = prediction.reshape(-1)
     fixed_mse = mse(target, fixed_prediction)
@@ -51,8 +80,8 @@ def verify(approach: str) -> None:
     target, prediction = fixture()
 
     if approach == "bad":
-        np.mean((target - prediction) ** 2)
-        raise ValueError("Incorrect approach silently accepts mismatched shapes.")
+        check_broadcast_mismatch(target, prediction)
+        raise ValueError("The fixture no longer shows a broadcasting effect.")
 
     elif approach == "fixed":
         mse(target, prediction.reshape(-1))
