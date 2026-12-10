@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-from sklearn.feature_selection import SelectKBest
 
 from ml_failure_lab.cases import feature_selection
 
