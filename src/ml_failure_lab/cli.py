@@ -21,6 +21,10 @@ def main(argv: list[str] | None = None) -> int:
         "--time-column",
         help="Timestamp column where training rows must be earlier than test rows",
     )
+    split_parser.add_argument(
+        "--label-column",
+        help="Class label column to compare across training and test splits",
+    )
     split_parser.add_argument("--json", action="store_true")
     run_parser = commands.add_parser("run", help="Compare the incorrect and corrected approaches")
     run_parser.add_argument("case", choices=CASES)
@@ -41,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.features,
                 args.require_new_ids,
                 args.time_column,
+                label_column=args.label_column,
             )
         except (OSError, UnicodeError, csv.Error, ValueError) as error:
             parser.exit(2, f"Invalid split input: {error}\n")
@@ -60,6 +65,22 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Earliest test time: {time_order['earliest_test']}")
                 if time_order["overlapping"]:
                     print("Time order: training rows are not all earlier than test rows")
+            labels = result.get("label_distribution")
+            if labels is not None:
+                print(f"Label column: {labels['column']}")
+                for split_name in ("train_counts", "test_counts"):
+                    heading = "Training" if split_name == "train_counts" else "Test"
+                    print(f"{heading} class counts:")
+                    for label, count in labels[split_name].items():
+                        print(f"  {json.dumps(label, ensure_ascii=False)}: {count}")
+                print(
+                    "Classes missing from test: "
+                    + json.dumps(labels["missing_in_test"], ensure_ascii=False)
+                )
+                print(
+                    "Classes missing from training: "
+                    + json.dumps(labels["missing_in_train"], ensure_ascii=False)
+                )
             print(result["limitation"])
         return int(result["status"] == "FAIL")
     if args.command == "list":

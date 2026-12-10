@@ -23,13 +23,21 @@ def parse_timestamp(path: Path, line: int, value: str) -> datetime:
 
 
 def read_rows(
-    path: Path, columns: list[str], time_column: str | None = None
-) -> tuple[int, set[str], Counter, Counter, datetime | None, datetime | None]:
-    """Stream checked columns, retaining only IDs, feature counts, and time bounds."""
-    wanted = [*columns, *([time_column] if time_column else [])]
+    path: Path,
+    columns: list[str],
+    time_column: str | None = None,
+    label_column: str | None = None,
+) -> tuple[int, set[str], Counter, Counter, Counter, datetime | None, datetime | None]:
+    """Stream checked columns, retaining only IDs, feature/label counts, and time bounds."""
+    wanted = [
+        *columns,
+        *([time_column] if time_column else []),
+        *([label_column] if label_column else []),
+    ]
     identifiers: set[str] = set()
     identifier_counts: Counter = Counter()
     feature_counts: Counter = Counter()
+    label_counts: Counter = Counter()
     row_count = 0
     earliest_time = None
     latest_time = None
@@ -52,13 +60,23 @@ def read_rows(
             identifier_counts[row[columns[0]]] += 1
             if len(columns) > 1:
                 feature_counts[tuple(row[column] for column in columns[1:])] += 1
+            if label_column:
+                label_counts[row[label_column]] += 1
             if time_column:
                 moment = parse_timestamp(path, line, row[time_column])
                 earliest_time = moment if earliest_time is None else min(earliest_time, moment)
                 latest_time = moment if latest_time is None else max(latest_time, moment)
         if not row_count:
             raise ValueError(f"{path.name}: evaluation needs nonempty train and test files.")
-    return row_count, identifiers, identifier_counts, feature_counts, latest_time, earliest_time
+    return (
+        row_count,
+        identifiers,
+        identifier_counts,
+        feature_counts,
+        label_counts,
+        latest_time,
+        earliest_time,
+    )
 
 
 def check_split(
@@ -68,6 +86,7 @@ def check_split(
     features: list[str] | None = None,
     require_new_ids: bool = False,
     time_column: str | None = None,
+    label_column: str | None = None,
 ) -> dict:
     features = features or []
     if len(features) != len(set(features)) or id_column in features:
@@ -75,11 +94,13 @@ def check_split(
     if time_column is not None and (time_column == id_column or time_column in features):
         raise ValueError("The time column must be its own column.")
     columns = [id_column, *features]
-    train_rows, train_ids, _, train_counts, latest_train, _ = read_rows(
-        train_path, columns, time_column
+    if label_column is not None and (label_column in columns or label_column == time_column):
+        raise ValueError("The label column must be its own column.")
+    train_rows, train_ids, _, train_counts, train_labels, latest_train, _ = read_rows(
+        train_path, columns, time_column, label_column
     )
-    test_rows, test_ids, test_id_counts, test_counts, _, earliest_test = read_rows(
-        test_path, columns, time_column
+    test_rows, test_ids, test_id_counts, test_counts, test_labels, _, earliest_test = read_rows(
+        test_path, columns, time_column, label_column
     )
     shared = train_ids & test_ids
     feature_overlap = None
@@ -105,7 +126,7 @@ def check_split(
         *(["time order"] if time_order else []),
     ]
     failed = (require_new_ids and shared) or (time_order and time_order["overlapping"])
-    return {
+    report = {
         "train_rows": train_rows,
         "test_rows": test_rows,
         "train_unique_ids": len(train_ids),
@@ -124,3 +145,14 @@ def check_split(
             "Disjoint IDs do not rule out other leakage or prove model quality."
         ),
     }
+    if label_column is not None:
+        train_classes = set(train_labels)
+        test_classes = set(test_labels)
+        report["label_distribution"] = {
+            "column": label_column,
+            "train_counts": dict(sorted(train_labels.items())),
+            "test_counts": dict(sorted(test_labels.items())),
+            "missing_in_test": sorted(train_classes - test_classes),
+            "missing_in_train": sorted(test_classes - train_classes),
+        }
+    return report

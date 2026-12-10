@@ -289,6 +289,88 @@ def test_cli_exits_one_when_timestamps_tie_across_the_split(tmp_path, as_json):
         assert report["time_order"]["latest_train"] == report["time_order"]["earliest_test"]
 
 
+def test_label_distribution_reports_counts_and_rare_classes_missing_from_test(tmp_path):
+    header = ("source_id", "feature", "label")
+    train = write_csv(
+        tmp_path / "train.csv",
+        [("a", "1", "common"), ("b", "2", "common"), ("c", "3", "rare")],
+        header=header,
+    )
+    test = write_csv(
+        tmp_path / "test.csv",
+        [("d", "4", "common"), ("e", "5", "common")],
+        header=header,
+    )
+
+    report = check_split(train, test, "source_id", label_column="label")
+
+    assert report["label_distribution"] == {
+        "column": "label",
+        "train_counts": {"common": 2, "rare": 1},
+        "test_counts": {"common": 2},
+        "missing_in_test": ["rare"],
+        "missing_in_train": [],
+    }
+    assert report["status"] == "INFO"
+
+
+def test_label_distribution_reports_classes_missing_from_training(tmp_path):
+    header = ("source_id", "feature", "label")
+    train = write_csv(tmp_path / "train.csv", [("a", "1", "common")], header=header)
+    test = write_csv(
+        tmp_path / "test.csv",
+        [("b", "2", "common"), ("c", "3", "new-class")],
+        header=header,
+    )
+
+    report = check_split(train, test, "source_id", label_column="label")
+
+    assert report["label_distribution"]["missing_in_test"] == []
+    assert report["label_distribution"]["missing_in_train"] == ["new-class"]
+
+
+def test_label_column_is_distinct_from_ids_features_and_time(tmp_path):
+    header = ("source_id", "feature", "label", "observed_at")
+    path = write_csv(tmp_path / "data.csv", [("a", "1", "yes", "2026-01-01")], header=header)
+    with pytest.raises(ValueError, match="label column must be its own column"):
+        check_split(path, path, "source_id", ["feature"], label_column="feature")
+    with pytest.raises(ValueError, match="label column must be its own column"):
+        check_split(path, path, "source_id", time_column="observed_at", label_column="observed_at")
+
+
+def test_cli_label_distribution_is_json_and_legacy_report_is_unchanged(tmp_path):
+    header = ("source_id", "feature", "label")
+    train = write_csv(
+        tmp_path / "train.csv", [("a", "1", "common"), ("b", "2", "rare")], header=header
+    )
+    test = write_csv(tmp_path / "test.csv", [("c", "3", "common")], header=header)
+    base_args = [
+        sys.executable,
+        "-m",
+        "ml_failure_lab",
+        "check-split",
+        str(train),
+        str(test),
+        "--id-column",
+        "source_id",
+        "--json",
+    ]
+
+    legacy = subprocess.run(base_args, text=True, capture_output=True, check=False)
+    with_labels = subprocess.run(
+        [*base_args, "--label-column", "label"], text=True, capture_output=True, check=False
+    )
+
+    assert legacy.returncode == 0 and with_labels.returncode == 0
+    legacy_report = json.loads(legacy.stdout)
+    label_report = json.loads(with_labels.stdout)
+    assert "label_distribution" not in legacy_report
+    assert {
+        key: value for key, value in label_report.items() if key != "label_distribution"
+    } == legacy_report
+    assert label_report["label_distribution"]["missing_in_test"] == ["rare"]
+
+
 def test_without_a_time_column_the_report_carries_no_time_order(tmp_path):
     path = write_csv(tmp_path / "data.csv", [("A", "1")])
     assert check_split(path, path, "source_id")["time_order"] is None
