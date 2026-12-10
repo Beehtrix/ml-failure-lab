@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from sklearn.preprocessing import StandardScaler
 
 from ml_failure_lab.cases import test_scaler_refit as case
 
@@ -87,3 +88,13 @@ def test_transformed_values_mismatch_raises_in_require():
     }
     with pytest.raises(ValueError, match="do not match expected values"):
         case.require_training_scaler_parameters(invalid_result)
+
+
+def test_refitting_the_scaler_on_test_rows_is_rejected(monkeypatch):
+    # Break the fit on purpose: the fixed branch is handed a scaler refit on test rows.
+    def wrong_scaler(approach, training_scaler, test_data):
+        return StandardScaler().fit(test_data)
+
+    monkeypatch.setattr(case, "scaler_for", wrong_scaler)
+    with pytest.raises(ValueError, match="parameters were mean=1.0 and scale=1.0"):
+        case.verify("fixed")
