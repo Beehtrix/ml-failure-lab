@@ -1,6 +1,6 @@
 # ML failure lab
 
-19 evaluation bugs that make ML scores lie. Each one runs in seconds on a CPU, shows the wrong result, the correction, and a test of the requirement.
+20 evaluation bugs that make ML scores lie. Each one runs in seconds on a CPU, shows the wrong result, the correction, and a test of the requirement.
 
 [![Tests](https://github.com/sricharanreddycheruku/ml-failure-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/sricharanreddycheruku/ml-failure-lab/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/ml-failure-lab)](https://pypi.org/project/ml-failure-lab/)
@@ -118,6 +118,7 @@ See the [CSV walkthrough](docs/checking-your-split.md) for supplied examples, ex
 | [training-as-test](docs/cases/training-as-test.md) | Did a generalization score use only unseen records? | Scores a holdout with record IDs disjoint from fit |
 | [feature-selection](docs/cases/feature-selection.md) | Did choosing features use held-out labels? | Fits the feature selector on training rows only |
 | [validation-target-encoding](docs/cases/validation-target-encoding.md) | Can validation labels change the values given to the model? | Learns category means from training labels only |
+| [tuning-on-test](docs/cases/tuning-on-test.md) | Did the final test records choose the hyperparameter they then report? | Chooses the hyperparameter on validation records, then scores test once |
 | [minority-recall](docs/cases/minority-recall.md) | Does the model detect the rare target class? | Reports minority recall and support alongside accuracy |
 | [subgroup-reporting](docs/cases/subgroup-reporting.md) | Does the aggregate describe each predefined group? | Shows performance for every predefined group |
 | [source-image-split](docs/cases/source-image-split.md) | Do augmented versions of the same source image leak across the train/test split? | Keeps all versions of each source image in the same split. |

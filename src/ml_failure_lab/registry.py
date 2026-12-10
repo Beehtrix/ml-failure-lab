@@ -16,6 +16,7 @@ from ml_failure_lab.cases import (
     test_scaler_refit,
     training_as_test,
     training_only_imputation,
+    tuning_on_test,
     unequal_batch_metrics,
     validation_target_encoding,
 )
@@ -25,6 +26,7 @@ CASES = {
     "training-as-test": training_as_test,
     "feature-selection": feature_selection,
     "validation-target-encoding": validation_target_encoding,
+    "tuning-on-test": tuning_on_test,
     "minority-recall": minority_recall,
     "subgroup-reporting": subgroup_reporting,
     "source-image-split": source_image_split,
