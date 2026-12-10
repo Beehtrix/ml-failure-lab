@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from sklearn.feature_selection import SelectKBest
 
 from ml_failure_lab.cases import feature_selection
 
@@ -18,6 +19,6 @@ def test_selector_audit_tracks_actual_test_rows_in_fit_input(seed):
 
 
 def test_unseen_test_labels_rejects_a_selector_fitted_on_test_rows():
-    fitted = feature_selection.SelectorFit(selector=None, fitted_rows=frozenset({1, 2, 3}))
+    fitted = feature_selection.SelectorFit(selector=SelectKBest(), fitted_rows=frozenset({1, 2, 3}))
     with pytest.raises(ValueError, match="must not fit"):
         feature_selection.require_unseen_test_labels(fitted, np.array([3, 4]))
