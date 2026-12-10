@@ -39,3 +39,12 @@ A global mean of 52 conceals fold-specific shifts in the inputs.
 
 Limit: With a different estimator or split, the score effect may differ.
 ```
+
+## Limits and reference
+
+One scaler fitted on every value answers a different question correctly: describing the
+columns of a single fixed table, or preparing inputs for a final fit after evaluation has
+finished. It is wrong only when the score must stand for a procedure that never saw the
+held-out rows.
+
+See [scikit-learn's common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage-during-pre-processing).

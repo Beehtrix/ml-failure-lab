@@ -39,3 +39,9 @@ Twenty correct predictions hide four errors concentrated in group B.
 
 Limit: Small group scores here illustrate reporting, not population performance.
 ```
+
+## Limits and reference
+
+One aggregate number is the right answer when the only question is how many predictions were
+correct in total, and as a first sanity check before any breakdown exists. The requirement
+starts when a reader will use the score to judge the procedure for a named group.

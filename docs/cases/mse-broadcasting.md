@@ -45,3 +45,7 @@ Limit: This small example demonstrates shape-related broadcasting errors, not ev
 The shape check detects this error; it does not prove the predictions are in the same order as the targets. Flattening with `reshape(-1)` is only valid when that order is known. Other MSE mistakes, such as wrong units, are outside this case.
 
 Reference: [NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html).
+
+Intentional broadcasting answers a real question: building a pairwise matrix of differences
+between two short vectors is exactly what `a[:, None] - b[None, :]` is for. The mistake is
+calling the resulting matrix an error score.

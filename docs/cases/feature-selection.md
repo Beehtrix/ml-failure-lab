@@ -56,4 +56,9 @@ Limit: Three seeds illustrate one synthetic setup. They do not prove a universal
 
 This case uses one holdout split per seed. With cross-validation, feature selection and other learned preprocessing must happen inside each training fold. The example does not certify a notebook or detect arbitrary data flows.
 
+Scoring every column against all labels is the right tool for a descriptive question: which
+columns relate to the label in one finished table, with no claim about other data. The
+requirement above applies when the chosen columns feed a score that must carry over to rows
+the selector has not seen.
+
 The mechanism is explained in [scikit-learn's common pitfalls chapter](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage-during-pre-processing). This project uses its own random fixture, classifier and membership check.
