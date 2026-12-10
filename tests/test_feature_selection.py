@@ -22,3 +22,16 @@ def test_unseen_test_labels_rejects_a_selector_fitted_on_test_rows():
     fitted = feature_selection.SelectorFit(selector=SelectKBest(), fitted_rows=frozenset({1, 2, 3}))
     with pytest.raises(ValueError, match="must not fit"):
         feature_selection.require_unseen_test_labels(fitted, np.array([3, 4]))
+
+
+def test_selector_fit_on_every_row_is_rejected(monkeypatch):
+    # Break the fit on purpose: the selector receives every row, while the recorded
+    # audit rows still claim the training split only.
+    original = feature_selection.fit_input
+
+    def every_row(features, targets, rows):
+        return original(features, targets, np.arange(len(targets)))
+
+    monkeypatch.setattr(feature_selection, "fit_input", every_row)
+    with pytest.raises(ValueError, match="training rows alone"):
+        feature_selection.verify("fixed")

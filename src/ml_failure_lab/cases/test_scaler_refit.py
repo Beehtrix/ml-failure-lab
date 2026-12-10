@@ -13,6 +13,16 @@ def training_fixture() -> tuple[np.ndarray, StandardScaler]:
     return X_train, scaler
 
 
+def scaler_for(
+    approach: str, training_scaler: StandardScaler, test_data: np.ndarray
+) -> StandardScaler:
+    """Return the scaler that transforms the test rows for this approach."""
+    if approach == "bad":
+        # Misleading operation: refit a new scaler independently on test records
+        return StandardScaler().fit(test_data)
+    return training_scaler
+
+
 def report(approach: str, test_data: np.ndarray | list[float] | None = None) -> dict:
     if approach not in {"bad", "fixed"}:
         raise ValueError("Choose 'bad' or 'fixed'.")
@@ -31,17 +41,12 @@ def report(approach: str, test_data: np.ndarray | list[float] | None = None) -> 
     train_scale = float(training_scaler.scale_[0])
     expected_transformed = (X_test - train_mean) / train_scale
 
-    if approach == "bad":
-        # Misleading operation: refit a new scaler independently on test records
-        test_scaler = StandardScaler().fit(X_test)
-        transformed = test_scaler.transform(X_test)
-        applied_mean = float(test_scaler.mean_[0])
-        applied_scale = float(test_scaler.scale_[0])
-    else:
-        # Correction: transform test records using parameters learned on training data
-        transformed = training_scaler.transform(X_test)
-        applied_mean = train_mean
-        applied_scale = train_scale
+    # Record the parameters of the scaler that actually transforms the test rows,
+    # so the audit reads the fitted object instead of the values it was given.
+    applied_scaler = scaler_for(approach, training_scaler, X_test)
+    transformed = applied_scaler.transform(X_test)
+    applied_mean = float(applied_scaler.mean_[0])
+    applied_scale = float(applied_scaler.scale_[0])
 
     predictions = (transformed[:, 0] > 5.0).astype(int).tolist()
     expected_predictions = (expected_transformed[:, 0] > 5.0).astype(int).tolist()
