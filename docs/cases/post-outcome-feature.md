@@ -37,3 +37,9 @@ A harmless name can hide a status that encodes a future outcome.
 
 Limit: The threshold rule and outcomes are synthetic; this is an eligibility test.
 ```
+
+## Limits and reference
+
+A value recorded after the outcome is legitimate when the question looks backwards: explaining
+why events happened, auditing a past period, or labelling a training set from a time range the
+model will never score. It fails only when the model claims to act before the outcome exists.

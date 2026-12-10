@@ -66,3 +66,8 @@ Dynamically resolving the probability column guarantees that downstream metrics 
 References:
 - [sklearn.linear_model.LogisticRegression.predict_proba](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html#sklearn.linear_model.LogisticRegression.predict_proba)
 - [scikit-learn Model Evaluation](https://scikit-learn.org/stable/modules/model_evaluation.html)
+
+Reading the probability column by position is safe when your own pipeline produces that exact
+schema and the column order is checked against a data dictionary you control. It stops being
+safe when the file arrives from elsewhere and only the declared class names say which column is
+the positive one.

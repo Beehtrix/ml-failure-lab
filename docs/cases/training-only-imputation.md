@@ -73,3 +73,7 @@ Limit: Fitting statistics on training rows only prevents data leakage, but mean 
 Fitting imputation statistics strictly on training rows prevents held-out data leakage. However, mean imputation can bias estimates and distort relationships, especially when missingness is systematic.
 
 Reference: [Common pitfalls and recommended practices in scikit-learn](https://scikit-learn.org/stable/common_pitfalls.html).
+
+Imputing from the pooled mean is acceptable when the table is a one-off description and no
+fitted model will transform later rows. The requirement starts once a pipeline is trained and
+then asked to score records it did not see.

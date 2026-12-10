@@ -69,3 +69,7 @@ Limit: Reusing the training scaler guarantees consistent coordinates, but it doe
 Reusing training transformers ensures consistent feature semantics between training and inference. However, consistent scaling does not eliminate covariate shift or guarantee that an estimator will generalize accurately to out-of-distribution inputs.
 
 Reference: [Common pitfalls and recommended practices in scikit-learn](https://scikit-learn.org/stable/common_pitfalls.html).
+
+The bad approach answers a descriptive question well: where the test rows sit relative to
+their own mean and spread, or what the current file looks like on its own. It fails only when
+the coordinates have to match the training space the model learned.
