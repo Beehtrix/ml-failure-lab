@@ -1,0 +1,43 @@
+name: Heartbeat
+
+# GitHub cron drops most slots, so this loop wakes the maintainer every
+# 30 minutes and restarts itself. The cron line only revives a stopped loop.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
+
+permissions:
+  actions: write
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Wake the maintainer every 30 minutes
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          TARGET: ${{ secrets.SYNC_TARGET }}
+          EXTRA_TARGETS: sricharanreddycheruku/ply-maintenance
+        run: |
+          end=$((SECONDS + 330 * 60))
+          while [ $SECONDS -lt $end ]; do
+            for t in "$TARGET" $EXTRA_TARGETS; do
+              if gh api -X POST "repos/$t/dispatches" -f event_type=repo-activity > /dev/null; then
+                echo "$(date -u +%H:%M) woke $t"
+              else
+                echo "::warning::could not wake $t"
+              fi
+            done
+            sleep 1800
+          done
+      - name: Start the next loop
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run heartbeat.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
