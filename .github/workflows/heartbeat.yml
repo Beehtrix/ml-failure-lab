@@ -23,7 +23,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
           TARGET: ${{ secrets.SYNC_TARGET }}
-          EXTRA_TARGETS: sricharanreddycheruku/ply-maintenance
+          EXTRA_TARGETS: ${{ secrets.SYNC_EXTRA_TARGETS }}
         run: |
           end=$((SECONDS + 330 * 60))
           while [ $SECONDS -lt $end ]; do
