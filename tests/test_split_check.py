@@ -28,7 +28,7 @@ def test_shared_ids_are_informational_unless_new_ids_are_required(tmp_path):
         "affected_test_rows": 2,
         "matching_train_test_pairs": 2,
     }
-    assert "private-A" not in json.dumps(report)
+    assert report["shared_id_examples"] == ["private-A"]
     assert check_split(train, test, "source_id", require_new_ids=True)["status"] == "FAIL"
 
 
@@ -468,3 +468,66 @@ def test_cli_exit_code_matches_json_status_for_time_order(tmp_path):
 
     assert result.returncode == 1
     assert json.loads(result.stdout)["status"] == "FAIL"
+
+
+@pytest.mark.parametrize(
+    ("train_ids", "test_ids", "expected"),
+    [
+        (["a", "b"], ["c", "d"], []),
+        (
+            ["id-c", "id-a", "id-b", "train-only"],
+            ["id-b", "id-c", "id-a", "test-only"],
+            ["id-a", "id-b", "id-c"],
+        ),
+        (
+            ["id-7", "id-2", "id-5", "id-1", "id-6", "id-3", "id-4"],
+            ["id-4", "id-6", "id-1", "id-3", "id-7", "id-2", "id-5", "id-0"],
+            ["id-1", "id-2", "id-3", "id-4", "id-5"],
+        ),
+    ],
+)
+def test_shared_id_examples_are_sorted_and_capped_at_five(tmp_path, train_ids, test_ids, expected):
+    train = write_csv(tmp_path / "train.csv", [(identifier, "1") for identifier in train_ids])
+    test = write_csv(tmp_path / "test.csv", [(identifier, "2") for identifier in test_ids])
+
+    report = check_split(train, test, "source_id")
+
+    assert report["shared_id_examples"] == expected
+
+
+@pytest.mark.parametrize(
+    ("test_ids", "expected"),
+    [
+        (["id-c", "id-d"], []),
+        (["id-b", "id-a"], ["id-a", "id-b"]),
+    ],
+)
+def test_cli_json_and_text_report_shared_id_examples(tmp_path, test_ids, expected):
+    train = write_csv(tmp_path / "train.csv", [("id-a", "1"), ("id-b", "2")])
+    test = write_csv(tmp_path / "test.csv", [(identifier, "3") for identifier in test_ids])
+    base_args = [
+        sys.executable,
+        "-m",
+        "ml_failure_lab",
+        "check-split",
+        str(train),
+        str(test),
+        "--id-column",
+        "source_id",
+    ]
+
+    json_result = subprocess.run(
+        [*base_args, "--json"], text=True, capture_output=True, check=False
+    )
+    text_result = subprocess.run(base_args, text=True, capture_output=True, check=False)
+
+    assert json_result.returncode == 0, json_result.stderr
+    assert text_result.returncode == 0, text_result.stderr
+    assert json.loads(json_result.stdout)["shared_id_examples"] == expected
+
+    lines = text_result.stdout.splitlines()
+    shared_line_index = lines.index(f"Shared IDs: {len(expected)}")
+    if expected:
+        assert lines[shared_line_index + 1] == f"Example shared IDs: {', '.join(expected)}"
+    else:
+        assert "Example shared IDs:" not in text_result.stdout
