@@ -132,6 +132,7 @@ def check_split(
         "train_unique_ids": len(train_ids),
         "test_unique_ids": len(test_ids),
         "shared_ids": len(shared),
+        "shared_id_examples": sorted(shared)[:5],
         "affected_test_rows": sum(test_id_counts[identifier] for identifier in shared),
         "exact_feature_overlap": feature_overlap,
         "time_order": time_order,
