@@ -531,3 +531,49 @@ def test_cli_json_and_text_report_shared_id_examples(tmp_path, test_ids, expecte
         assert lines[shared_line_index + 1] == f"Example shared IDs: {', '.join(expected)}"
     else:
         assert "Example shared IDs:" not in text_result.stdout
+
+
+def test_normalized_features_match_rows_that_differ_by_case_and_spacing(tmp_path):
+    train = write_csv(tmp_path / "train.csv", [("A", "Alice Smith,NYC")])
+    test = write_csv(tmp_path / "test.csv", [("B", "alice  smith,nyc")])
+    exact = check_split(train, test, "source_id", ["feature"])
+    assert exact["exact_feature_overlap"]["distinct_shared_rows"] == 0
+    assert "features_normalized" not in exact
+
+    normalized = check_split(train, test, "source_id", ["feature"], normalize_features=True)
+    assert normalized["features_normalized"] is True
+    assert normalized["exact_feature_overlap"]["distinct_shared_rows"] == 1
+    assert normalized["exact_feature_overlap"]["affected_test_rows"] == 1
+    # IDs and the label column are compared as they are written.
+    assert normalized["shared_ids"] == 0
+
+
+def test_cli_normalized_report_says_so(tmp_path):
+    train = write_csv(tmp_path / "train.csv", [("A", "Alice Smith,NYC")])
+    test = write_csv(tmp_path / "test.csv", [("B", "alice  smith,nyc")])
+    base = [
+        sys.executable,
+        "-m",
+        "ml_failure_lab",
+        "check-split",
+        str(train),
+        str(test),
+        "--id-column",
+        "source_id",
+        "--features",
+        "feature",
+    ]
+    flagged = subprocess.run(
+        [*base, "--normalize-features"], text=True, capture_output=True, check=False
+    )
+    assert flagged.returncode == 0, flagged.stderr
+    assert "Exact shared feature rows (normalized): 1" in flagged.stdout
+
+    machine = subprocess.run(
+        [*base, "--normalize-features", "--json"], text=True, capture_output=True, check=False
+    )
+    assert json.loads(machine.stdout)["features_normalized"] is True
+
+    plain = subprocess.run(base, text=True, capture_output=True, check=False)
+    assert "Exact shared feature rows: 0" in plain.stdout
+    assert "(normalized)" not in plain.stdout

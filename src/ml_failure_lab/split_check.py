@@ -22,11 +22,17 @@ def parse_timestamp(path: Path, line: int, value: str) -> datetime:
     return moment.astimezone(UTC)
 
 
+def normalize_feature_value(value: str) -> str:
+    """Strip, collapse inner whitespace, and casefold, so copies compare equal."""
+    return " ".join(value.split()).casefold()
+
+
 def read_rows(
     path: Path,
     columns: list[str],
     time_column: str | None = None,
     label_column: str | None = None,
+    normalize_features: bool = False,
 ) -> tuple[int, set[str], Counter, Counter, Counter, datetime | None, datetime | None]:
     """Stream checked columns, retaining only IDs, feature/label counts, and time bounds."""
     wanted = [
@@ -59,7 +65,10 @@ def read_rows(
             identifiers.add(row[columns[0]])
             identifier_counts[row[columns[0]]] += 1
             if len(columns) > 1:
-                feature_counts[tuple(row[column] for column in columns[1:])] += 1
+                values = [row[column] for column in columns[1:]]
+                if normalize_features:
+                    values = [normalize_feature_value(value) for value in values]
+                feature_counts[tuple(values)] += 1
             if label_column:
                 label_counts[row[label_column]] += 1
             if time_column:
@@ -87,6 +96,7 @@ def check_split(
     require_new_ids: bool = False,
     time_column: str | None = None,
     label_column: str | None = None,
+    normalize_features: bool = False,
 ) -> dict:
     features = features or []
     if len(features) != len(set(features)) or id_column in features:
@@ -97,10 +107,10 @@ def check_split(
     if label_column is not None and (label_column in columns or label_column == time_column):
         raise ValueError("The label column must be its own column.")
     train_rows, train_ids, _, train_counts, train_labels, latest_train, _ = read_rows(
-        train_path, columns, time_column, label_column
+        train_path, columns, time_column, label_column, normalize_features
     )
     test_rows, test_ids, test_id_counts, test_counts, test_labels, _, earliest_test = read_rows(
-        test_path, columns, time_column, label_column
+        test_path, columns, time_column, label_column, normalize_features
     )
     shared = train_ids & test_ids
     feature_overlap = None
@@ -146,6 +156,8 @@ def check_split(
             "Disjoint IDs do not rule out other leakage or prove model quality."
         ),
     }
+    if normalize_features:
+        report["features_normalized"] = True
     if label_column is not None:
         train_classes = set(train_labels)
         test_classes = set(test_labels)

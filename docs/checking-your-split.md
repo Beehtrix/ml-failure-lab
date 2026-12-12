@@ -10,6 +10,8 @@ python -m ml_failure_lab check-split train.csv test.csv --id-column source_id --
 
 The report counts shared IDs and affected test records, and lists up to five sorted shared IDs in `shared_id_examples` (printed as `Example shared IDs:` in text output when any IDs overlap). The selected feature columns are also compared as exact CSV strings. It reports how many distinct feature rows occur in both files, how many test rows are affected, and how many train/test row pairs match without exposing feature values.
 
+Exported CSVs often differ only in case, padding or repeated spaces, and those copies are easy to miss. Add `--normalize-features` to compare feature rows after stripping each value, collapsing inner whitespace to one space and casefolding it. IDs and the label column are still compared as they are written, and the text report then reads `Exact shared feature rows (normalized)`. Without the option, the report is unchanged.
+
 Add `--label-column` when you want to inspect class coverage as well. The report includes the count of each class in the training and test files, plus `missing_in_test` and `missing_in_train` lists. For example, a rare class present in training but absent from test is reported in `missing_in_test`. This is an informational check: it does not change the command's status or exit code. Class names are included only when you explicitly request this option; the report is unchanged when it is omitted.
 
 ```text

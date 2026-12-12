@@ -102,7 +102,7 @@ exit code 1. Omitting `--json` keeps the existing text output.
 
 ## Check your own train/test files
 
-Use `check-split` to inspect shared source IDs and exact feature rows in two CSV files. Add `--require-new-ids` when your evaluation requires new sources, and `--time-column` when every training record should be earlier than every test record: the report then shows the latest training time and the earliest test time, and says whether they overlap. Add `--label-column` to report per-class counts in each split and identify classes missing from either side. The label report includes class names; without this option, the existing report is unchanged. The command runs locally and does not print IDs or feature-row values.
+Use `check-split` to inspect shared source IDs and exact feature rows in two CSV files. Add `--require-new-ids` when your evaluation requires new sources, and `--time-column` when every training record should be earlier than every test record: the report then shows the latest training time and the earliest test time, and says whether they overlap. Add `--normalize-features` when the two files may differ only in case, padding or repeated spaces: feature rows are compared after stripping, collapsing inner spaces and casefolding, and the text report says `(normalized)`. Add `--label-column` to report per-class counts in each split and identify classes missing from either side. The label report includes class names; without this option, the existing report is unchanged. The command runs locally and does not print IDs or feature-row values.
 
 ```text
 python -m ml_failure_lab check-split train.csv test.csv --id-column source_id --features measurement_a measurement_b --label-column target --require-new-ids --json
