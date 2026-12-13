@@ -8,9 +8,9 @@ An ID identifies the source you want to hold out, such as a person, device or or
 python -m ml_failure_lab check-split train.csv test.csv --id-column source_id --features measurement_a measurement_b --require-new-ids --json
 ```
 
-The report counts shared IDs and affected test records, and lists up to five sorted shared IDs in `shared_id_examples` (printed as `Example shared IDs:` in text output when any IDs overlap). The selected feature columns are also compared as exact CSV strings. It reports how many distinct feature rows occur in both files, how many test rows are affected, and how many train/test row pairs match without exposing feature values.
+The report counts shared IDs and affected test records, and lists up to five sorted shared IDs in `shared_id_examples` (printed as `Example shared IDs:` in text output when any IDs overlap). With `--features`, it also reports distinct shared feature rows, affected test rows, matching train/test pairs and up to five sorted distinct rows in `exact_feature_overlap.examples`. Each example contains the selected CSV values in the order passed to `--features`. The JSON array is empty when no rows match, and text output omits the examples line. The tool does not upload data, but these values appear in local output; check them before sharing a report or log.
 
-Add `--normalize-features` to compare feature rows after trimming outer whitespace, collapsing runs of inner whitespace to one space, and ignoring case, so `Alice Smith ,NYC` matches `alice  smith,nyc`. IDs and labels are still compared exactly. It does not catch typos, reordered words, or rounded numbers such as `1` versus `1.0`; the values must otherwise be the same.
+Add `--normalize-features` to compare feature rows after trimming outer whitespace, collapsing runs of inner whitespace to one space, and ignoring case, so `Alice Smith ,NYC` matches `alice  smith,nyc`. The examples then show normalized values. IDs and labels are still compared exactly. It does not catch typos, reordered words, or rounded numbers such as `1` versus `1.0`; the values must otherwise be the same.
 
 Add `--label-column` when you want to inspect class coverage as well. The report includes the count of each class in the training and test files, plus `missing_in_test` and `missing_in_train` lists. For example, a rare class present in training but absent from test is reported in `missing_in_test`. This is an informational check: it does not change the command's status or exit code. Class names are included only when you explicitly request this option; the report is unchanged when it is omitted.
 
@@ -25,7 +25,13 @@ python -m ml_failure_lab check-split examples/split-check/train.csv examples/spl
 python -m ml_failure_lab check-split examples/split-check/train.csv examples/split-check/test-new-sources.csv --id-column source_id --features measurement_a measurement_b --require-new-ids
 ```
 
-The first command exits 1. It finds one shared source ID affecting one test record (printing `Example shared IDs: person-01`, or `"shared_id_examples": ["person-01"]` with `--json`), and one shared feature row. The second exits 0 because the declared source IDs are disjoint (with `"shared_id_examples": []` in JSON and no `Example shared IDs:` line in text output). These are original synthetic CSV files, not measurements from a deployed model.
+The first command exits 1. It finds one shared source ID affecting one test record (printing `Example shared IDs: person-01`, or `"shared_id_examples": ["person-01"]` with `--json`), and one shared feature row:
+
+```text
+Example shared feature rows: [["12", "3"]]
+```
+
+The second exits 0 because the declared source IDs are disjoint (with `"shared_id_examples": []` in JSON and no `Example shared IDs:` line in text output). These are original synthetic CSV files, not measurements from a deployed model.
 
 ## Choose the evaluation question
 

@@ -27,6 +27,7 @@ def test_shared_ids_are_informational_unless_new_ids_are_required(tmp_path):
         "distinct_shared_rows": 1,
         "affected_test_rows": 2,
         "matching_train_test_pairs": 2,
+        "examples": [["1"]],
     }
     assert report["shared_id_examples"] == ["private-A"]
     assert check_split(train, test, "source_id", require_new_ids=True)["status"] == "FAIL"
@@ -163,6 +164,7 @@ def test_two_feature_columns_are_compared_as_complete_rows(tmp_path):
         "distinct_shared_rows": 0,
         "affected_test_rows": 0,
         "matching_train_test_pairs": 0,
+        "examples": [],
     }
 
 
@@ -194,6 +196,7 @@ def test_repeated_complete_feature_rows_are_counted(tmp_path):
         "distinct_shared_rows": 1,
         "affected_test_rows": 2,
         "matching_train_test_pairs": 4,
+        "examples": [["red", "small"]],
     }
 
 
@@ -217,6 +220,7 @@ def test_streamed_counts_preserve_repeated_ids_and_feature_rows_on_both_sides(tm
         "distinct_shared_rows": 2,
         "affected_test_rows": 3,
         "matching_train_test_pairs": 5,
+        "examples": [["blue"], ["red"]],
     }
 
 
@@ -546,6 +550,7 @@ def test_normalize_features_matches_rows_that_differ_only_by_case_and_spacing(tm
         "distinct_shared_rows": 1,
         "affected_test_rows": 1,
         "matching_train_test_pairs": 1,
+        "examples": [["alice smith", "nyc"]],
     }
 
 
@@ -592,3 +597,81 @@ def test_cli_normalize_features_flag_is_used_in_json_and_text_output(tmp_path):
     assert json.loads(exact.stdout)["exact_feature_overlap"]["distinct_shared_rows"] == 0
     assert json.loads(normalized.stdout)["exact_feature_overlap"]["distinct_shared_rows"] == 1
     assert "Exact shared feature rows (normalized): 1" in text.stdout
+
+
+def test_feature_overlap_examples_are_capped_and_follow_requested_column_order(tmp_path):
+    header = ("source_id", "color", "rank")
+    features = [
+        (" Blue ", "7"),
+        ("Red", "2"),
+        ("Green", "6"),
+        ("Red", "5"),
+        ("Green", "1"),
+        (" Blue ", "4"),
+        ("Red", "3"),
+    ]
+    train = write_csv(
+        tmp_path / "train.csv",
+        [(f"train-{i}", *row) for i, row in enumerate(features)],
+        header=header,
+    )
+    test = write_csv(
+        tmp_path / "test.csv",
+        [(f"test-{i}", *row) for i, row in enumerate(reversed(features))]
+        + [("duplicate", "Green", "1")],
+        header=header,
+    )
+
+    overlap = check_split(train, test, "source_id", ["rank", "color"])["exact_feature_overlap"]
+
+    assert overlap["distinct_shared_rows"] == 7
+    assert overlap["affected_test_rows"] == 8
+    assert overlap["examples"] == [
+        ["1", "Green"],
+        ["2", "Red"],
+        ["3", "Red"],
+        ["4", " Blue "],
+        ["5", "Red"],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("test_value", "normalize", "expected"),
+    [
+        ("blue", False, []),
+        (" Red\nblue ", False, [[" Red\nblue "]]),
+        ("red blue", True, [["red blue"]]),
+    ],
+)
+def test_cli_reports_shared_feature_examples_in_json_and_text(
+    tmp_path, test_value, normalize, expected
+):
+    train = write_csv(tmp_path / "train.csv", [("train", " Red\nblue ")])
+    test = write_csv(tmp_path / "test.csv", [("test", test_value)])
+    argv = [
+        sys.executable,
+        "-m",
+        "ml_failure_lab",
+        "check-split",
+        str(train),
+        str(test),
+        "--id-column",
+        "source_id",
+        "--features",
+        "feature",
+    ]
+    if normalize:
+        argv.append("--normalize-features")
+
+    json_result = subprocess.run([*argv, "--json"], text=True, capture_output=True, check=True)
+    text_result = subprocess.run(argv, text=True, capture_output=True, check=True)
+
+    assert json.loads(json_result.stdout)["exact_feature_overlap"]["examples"] == expected
+    matching = [
+        line
+        for line in text_result.stdout.splitlines()
+        if line.startswith("Example shared feature rows:")
+    ]
+    assert matching == (
+        [f"Example shared feature rows: {json.dumps(expected)}"] if expected else []
+    )

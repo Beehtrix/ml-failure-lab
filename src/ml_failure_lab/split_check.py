@@ -124,6 +124,7 @@ def check_split(
             "matching_train_test_pairs": sum(
                 train_counts[row] * test_counts[row] for row in repeated
             ),
+            "examples": [list(row) for row in sorted(repeated)[:5]],
         }
     time_order = None
     if time_column:

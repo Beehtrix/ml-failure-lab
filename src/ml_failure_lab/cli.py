@@ -15,7 +15,9 @@ def main(argv: list[str] | None = None) -> int:
     split_parser.add_argument("train", type=Path)
     split_parser.add_argument("test", type=Path)
     split_parser.add_argument("--id-column", required=True)
-    split_parser.add_argument("--features", nargs="+", default=[])
+    split_parser.add_argument(
+        "--features", nargs="+", default=[], help="Compare columns and show up to five shared rows"
+    )
     split_parser.add_argument("--require-new-ids", action="store_true")
     split_parser.add_argument(
         "--time-column",
@@ -73,6 +75,8 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 print(f"{feature_label}: {overlap['distinct_shared_rows']}")
                 print(f"Test rows with matching features: {overlap['affected_test_rows']}")
+                if overlap["examples"]:
+                    print(f"Example shared feature rows: {json.dumps(overlap['examples'])}")
             if time_order is not None:
                 print(f"Latest training time: {time_order['latest_train']}")
                 print(f"Earliest test time: {time_order['earliest_test']}")
