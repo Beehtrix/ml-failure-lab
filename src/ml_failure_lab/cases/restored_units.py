@@ -18,7 +18,9 @@ def mse_from_transformed(target_metres: np.ndarray, predicted_log: np.ndarray) -
     return float(np.mean((target_metres - predicted_log) ** 2))
 
 
-def mse_and_rmse_in_units(target_metres: np.ndarray, predicted_log: np.ndarray) -> tuple[float, float]:
+def mse_and_rmse_in_units(
+    target_metres: np.ndarray, predicted_log: np.ndarray
+) -> tuple[float, float]:
     """Restore the predictions to metres first, then report MSE in m^2 and RMSE in m."""
     target_metres = np.asarray(target_metres)
     predicted_log = np.asarray(predicted_log)
@@ -65,17 +67,18 @@ def run() -> dict:
             "after the prediction is restored to metres."
         ),
         "interpretation": (
-            "The model was trained on log1p metres, so its prediction of 4.6772, 5.2017 and 5.5841 is on "
-            "that scale. Comparing it with the metre targets gives an MSE of about 44525.2 with no unit, "
-            "which reads as a real error in metres. Restoring the predictions first gives an MSE of 44.4 m^2 "
-            "and an RMSE of 6.7 m, which is the 6.6667 m miss per record. An MSE on the transformed scale is a "
-            "valid separate number only when it is labelled as such and compared across runs, never reported as "
-            "an error in the target's units."
+            "The model was trained on log1p metres, so its prediction of 4.6772, 5.2017 and "
+            "5.5841 is on that scale. Comparing it with the metre targets gives an MSE of about "
+            "44525.2 with no unit, which reads as a real error in metres. Restoring the "
+            "predictions first gives an MSE of 44.4 m^2 and an RMSE of 6.7 m, which is the "
+            "6.6667 m miss per record. An MSE on the transformed scale is a valid separate "
+            "number only when it is labelled as such and compared across runs, never reported "
+            "as an error in the target's units."
         ),
         "limitation": (
-            "This shows the effect of one wrong-unit report on a small synthetic fixture. It does not cover a "
-            "non-invertible transform, a skewed target where RMSE hides the shape, or a model that predicts a "
-            "standardised target."
+            "This shows the effect of one wrong-unit report on a small synthetic fixture. "
+            "It does not cover a non-invertible transform, a skewed target where RMSE hides "
+            "the shape, or a model that predicts a standardised target."
         ),
     }
 

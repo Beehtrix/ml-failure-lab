@@ -49,31 +49,43 @@ def select_on_validation(validation_ids, validation_scores, validation_labels, t
     return threshold
 
 
+def _select(data: dict) -> float:
+    """Tune on the validation ids of this fixture, refusing any test id."""
+    return select_on_validation(
+        data["validation_ids"],
+        data["validation_scores"],
+        data["validation_labels"],
+        data["test_ids"],
+    )
+
+
 def check_threshold_source(data: dict) -> None:
     """Raise when the chosen threshold was fitted on the final test labels."""
-    test_threshold, test_accuracy = tune_on(data["test_ids"], data["test_scores"], data["test_labels"])
-    validation_threshold = select_on_validation(
-        data["validation_ids"], data["validation_scores"], data["validation_labels"], data["test_ids"]
+    test_threshold, test_accuracy = tune_on(
+        data["test_ids"], data["test_scores"], data["test_labels"]
     )
+    validation_threshold = _select(data)
     test_after_freeze = accuracy_at(data["test_scores"], data["test_labels"], validation_threshold)
 
-    if np.isclose(test_threshold, validation_threshold) and np.isclose(test_accuracy, test_after_freeze):
+    same_threshold = np.isclose(test_threshold, validation_threshold)
+    if same_threshold and np.isclose(test_accuracy, test_after_freeze):
         return
 
     raise ValueError(
         "Incorrect approach tunes the threshold on the final test labels: "
         f"threshold {test_threshold} scores {test_accuracy:.2f} on the test it was fitted on, "
-        f"while the validation threshold {validation_threshold} scores {test_after_freeze:.2f} there."
+        f"while the validation threshold {validation_threshold} scores "
+        f"{test_after_freeze:.2f} there."
     )
 
 
 def run() -> dict:
     data = fixture()
 
-    test_threshold, test_accuracy = tune_on(data["test_ids"], data["test_scores"], data["test_labels"])
-    validation_threshold = select_on_validation(
-        data["validation_ids"], data["validation_scores"], data["validation_labels"], data["test_ids"]
+    test_threshold, test_accuracy = tune_on(
+        data["test_ids"], data["test_scores"], data["test_labels"]
     )
+    validation_threshold = _select(data)
     frozen_accuracy = accuracy_at(data["test_scores"], data["test_labels"], validation_threshold)
 
     return {
@@ -81,20 +93,27 @@ def run() -> dict:
         "question": "Was the decision threshold chosen without the final test labels?",
         "measurements": [
             {"approach": "bad", "threshold": test_threshold, "test_accuracy": test_accuracy},
-            {"approach": "fixed", "threshold": validation_threshold, "test_accuracy": frozen_accuracy},
+            {
+                "approach": "fixed",
+                "threshold": validation_threshold,
+                "test_accuracy": frozen_accuracy,
+            },
         ],
         "requirement": (
-            "Threshold selection must see only validation records, and no final-test record may reach it."
+            "Threshold selection must see only validation records, and no final-test "
+            "record may reach it."
         ),
         "interpretation": (
-            "Tuning on the test rows finds threshold 0.7, which scores 1.00 there because it was chosen on those "
-            "same four rows. Tuning on validation picks 0.5, and frozen at that value it scores 0.75 on the test. "
-            "The 1.00 was never a test score: the test answered the question the tuning asked."
+            "Tuning on the test rows finds threshold 0.7, which scores 1.00 there because "
+            "it was chosen on those same four rows. Tuning on validation picks 0.5, and "
+            "frozen at that value it scores 0.75 on the test. The 1.00 was never a test "
+            "score: the test answered the question the tuning asked."
         ),
         "limitation": (
-            "This shows the effect of one threshold sweep on a small synthetic fixture. It does not cover a grid "
-            "chosen after seeing test results, several thresholds compared across teams, or a metric other than "
-            "accuracy, such as recall at a fixed precision."
+            "This shows the effect of one threshold sweep on a small synthetic fixture. "
+            "It does not cover a grid chosen after seeing test results, several thresholds "
+            "compared across teams, or a metric other than accuracy, such as recall at a "
+            "fixed precision."
         ),
     }
 
@@ -107,18 +126,20 @@ def verify(approach: str) -> None:
         raise ValueError("The fixture no longer shows a threshold effect.")
 
     elif approach == "fixed":
-        validation_threshold = select_on_validation(
-            data["validation_ids"], data["validation_scores"], data["validation_labels"], data["test_ids"]
-        )
+        validation_threshold = _select(data)
         if not np.isclose(validation_threshold, 0.5):
             raise ValueError(f"Expected validation to pick 0.5, got {validation_threshold}.")
 
-        frozen_accuracy = accuracy_at(data["test_scores"], data["test_labels"], validation_threshold)
+        frozen_accuracy = accuracy_at(
+            data["test_scores"], data["test_labels"], validation_threshold
+        )
         if not np.isclose(frozen_accuracy, 0.75):
             raise ValueError(f"Expected 0.75 on the frozen test, got {frozen_accuracy:.2f}.")
 
         try:
-            select_on_validation(data["test_ids"], data["test_scores"], data["test_labels"], data["test_ids"])
+            select_on_validation(
+                data["test_ids"], data["test_scores"], data["test_labels"], data["test_ids"]
+            )
         except ValueError:
             return
 
