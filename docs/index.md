@@ -37,5 +37,6 @@ ml-failure-lab verify group-leakage --approach bad
 | [future-period-split](cases/future-period-split.md) | Does the evaluation describe a model frozen before a future period? |
 | [positive-class-column](cases/positive-class-column.md) | Do predicted event probabilities correspond to the declared positive class? |
 | [mse-broadcasting](cases/mse-broadcasting.md) | Does MSE compare each target with its own prediction? |
+| [test-tuned-threshold](cases/test-tuned-threshold.md) | Was the threshold chosen without the final test labels? |
 
 Source, issues and releases are on [GitHub](https://github.com/sricharanreddycheruku/ml-failure-lab). To add a case, start with the [contribution map](contribution-map.md).
