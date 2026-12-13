@@ -11,6 +11,7 @@ from ml_failure_lab.cases import (
     positive_class_column,
     post_outcome_feature,
     resampled_test_population,
+    restored_units,
     source_image_split,
     subgroup_reporting,
     test_scaler_refit,
@@ -42,4 +43,5 @@ CASES = {
     "future-period-split": future_period_split,
     "positive-class-column": positive_class_column,
     "mse-broadcasting": mse_broadcasting,
+    "restored-units": restored_units,
 }
