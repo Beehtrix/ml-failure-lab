@@ -14,6 +14,7 @@ from ml_failure_lab.cases import (
     source_image_split,
     subgroup_reporting,
     test_scaler_refit,
+    test_tuned_threshold,
     training_as_test,
     training_only_imputation,
     tuning_on_test,
@@ -42,4 +43,5 @@ CASES = {
     "future-period-split": future_period_split,
     "positive-class-column": positive_class_column,
     "mse-broadcasting": mse_broadcasting,
+    "test-tuned-threshold": test_tuned_threshold,
 }
