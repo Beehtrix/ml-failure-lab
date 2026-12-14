@@ -26,6 +26,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Class label column to compare across training and test splits",
     )
     split_parser.add_argument(
+        "--require-all-classes",
+        action="store_true",
+        help="Fail when any class is missing from either split (needs --label-column)",
+    )
+    split_parser.add_argument(
         "--normalize-features",
         action="store_true",
         help="Match feature rows after trimming, collapsing whitespace and ignoring case",
@@ -52,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.time_column,
                 label_column=args.label_column,
                 normalize_features=args.normalize_features,
+                require_all_classes=args.require_all_classes,
             )
         except (OSError, UnicodeError, csv.Error, ValueError) as error:
             parser.exit(2, f"Invalid split input: {error}\n")
