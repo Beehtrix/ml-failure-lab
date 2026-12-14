@@ -11,8 +11,8 @@ performance on unseen data. You need basic NumPy arrays to follow this example.
 
 Two disjoint sets of four records, with scores and labels fixed in the case
 module. The IDs are `v1`–`v4` for validation and `t1`–`t4` for the final test.
-The validation scores separate its two labels cleanly at the middle threshold;
-the test scores need the highest threshold of the grid to separate theirs. The
+The validation scores separate its two labels cleanly at the middle candidate;
+the test scores need the highest candidate of the grid to separate theirs. The
 grid holds three candidates, and `0.5` and `0.7` are the two that matter here.
 No model is trained and no dataset is downloaded; the scores stand in for a
 fitted model's output.
@@ -32,18 +32,17 @@ is what matters, and the record of the selection input is what proves it.
 ## Selection rule
 
 - **Metric:** accuracy, the share of rows whose predicted label matches the label.
-- **Comparison:** a score at or above the threshold is predicted `1`, so the rule is `>=`, and the grid is `0.3`, `0.5`, `0.7`.
+- **Comparison:** a score at or above the threshold is predicted `1`, so the rule is `>=`, and the grid runs over its candidates in ascending order.
 - **Tie-breaking:** the first threshold in that order wins, so a tie never depends on which candidate happened to be visited first.
 
-The manual grid on the validation rows, scores `[0.2, 0.4, 0.6, 0.8]` and labels `[0, 0, 1, 1]`:
+The two candidates that matter, tuned on the four validation rows with labels `0, 0, 1, 1`:
 
 | threshold | predicted | accuracy |
 | --- | --- | --- |
-| 0.3 | 0, 1, 1, 1 | 0.75 |
 | 0.5 | 0, 0, 1, 1 | 1.00 |
 | 0.7 | 0, 0, 0, 1 | 0.75 |
 
-`0.5` wins with `1.00`. Frozen there on the test rows, scores `[0.2, 0.5, 0.7, 0.8]` and labels `[0, 0, 1, 1]`, it predicts `0, 1, 1, 1` and scores `0.75`. The test sweep alone would pick `0.7`, which predicts `0, 0, 1, 1` and scores `1.00` on rows that chose it.
+`0.5` wins with `1.00`. Frozen there on the test rows, with labels `0, 0, 1, 1`, it predicts `0, 1, 1, 1` and scores `0.75`. The test sweep alone would pick `0.7`, which predicts `0, 0, 1, 1` and scores `1.00` on rows that chose it. The lowest candidate agrees with the winner on the validation rows, so the tie-break keeps both, and the order is what decides.
 
 The selection records the IDs it saw, and `select_on_validation` compares those with the final-test IDs instead of a second copy of its own arguments.
 
