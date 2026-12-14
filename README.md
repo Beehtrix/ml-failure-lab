@@ -1,6 +1,6 @@
 # ML failure lab
 
-21 evaluation bugs that make ML scores lie. Each one runs in seconds on a CPU, shows the wrong result, the correction, and a test of the requirement.
+22 evaluation bugs that make ML scores lie. Each one runs in seconds on a CPU, shows the wrong result, the correction, and a test of the requirement.
 
 [![Tests](https://github.com/sricharanreddycheruku/ml-failure-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/sricharanreddycheruku/ml-failure-lab/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/ml-failure-lab)](https://pypi.org/project/ml-failure-lab/)
