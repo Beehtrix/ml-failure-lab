@@ -116,6 +116,100 @@ def test_cli_returns_policy_exit_code_and_machine_readable_report(
     assert json.loads(result.stdout)["shared_ids"] == int(same_id)
 
 
+@pytest.mark.parametrize(
+    "test_row,flags,requirement,status,exit_code",
+    [
+        (("B", "1"), [], "inspect only", "INFO", 0),
+        (("B", "1"), ["--require-new-features"], "new feature rows", "FAIL", 1),
+        (("B", "2"), ["--require-new-features"], "new feature rows", "PASS", 0),
+        (
+            ("B", "1"),
+            ["--require-new-ids", "--require-new-features"],
+            "new IDs and new feature rows",
+            "FAIL",
+            1,
+        ),
+        (
+            ("A", "2"),
+            ["--require-new-ids", "--require-new-features"],
+            "new IDs and new feature rows",
+            "FAIL",
+            1,
+        ),
+        (
+            ("B", "2"),
+            ["--require-new-ids", "--require-new-features"],
+            "new IDs and new feature rows",
+            "PASS",
+            0,
+        ),
+    ],
+)
+def test_cli_require_new_features_reports_policy_status(
+    tmp_path, test_row, flags, requirement, status, exit_code
+):
+    train = write_csv(tmp_path / "train.csv", [("A", "1")])
+    test = write_csv(tmp_path / "test.csv", [test_row])
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ml_failure_lab",
+            "check-split",
+            str(train),
+            str(test),
+            "--id-column",
+            "source_id",
+            "--features",
+            "feature",
+            "--json",
+            *flags,
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == exit_code, result.stderr
+    report = json.loads(result.stdout)
+    assert report["requirement"] == requirement
+    assert report["status"] == status
+    assert report["exact_feature_overlap"]["distinct_shared_rows"] == int(test_row[1] == "1")
+
+
+def test_cli_require_new_features_without_feature_columns_exits_two(tmp_path):
+    missing = tmp_path / "missing.csv"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ml_failure_lab",
+            "check-split",
+            str(missing),
+            str(missing),
+            "--id-column",
+            "source_id",
+            "--require-new-features",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert "needs feature columns" in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def test_require_new_features_uses_normalized_feature_rows(tmp_path):
+    train = write_csv(tmp_path / "train.csv", [("A", " New  York ")])
+    test = write_csv(tmp_path / "test.csv", [("B", "new york")])
+    exact = check_split(train, test, "source_id", ["feature"], require_new_features=True)
+    normalized = check_split(
+        train, test, "source_id", ["feature"], normalize_features=True, require_new_features=True
+    )
+    assert exact["status"] == "PASS"
+    assert normalized["status"] == "FAIL"
+
+
 def test_cli_invalid_csv_exits_two_without_traceback(tmp_path):
     train = write_csv(tmp_path / "train.csv", [("A", "1")])
     result = subprocess.run(
@@ -373,6 +467,110 @@ def test_cli_label_distribution_is_json_and_legacy_report_is_unchanged(tmp_path)
         key: value for key, value in label_report.items() if key != "label_distribution"
     } == legacy_report
     assert label_report["label_distribution"]["missing_in_test"] == ["rare"]
+
+
+def test_require_all_classes_fails_when_a_class_is_missing_from_test(tmp_path):
+    header = ("source_id", "feature", "label")
+    train = write_csv(
+        tmp_path / "train.csv",
+        [("a", "1", "common"), ("b", "2", "rare")],
+        header=header,
+    )
+    test = write_csv(tmp_path / "test.csv", [("c", "3", "common")], header=header)
+
+    report = check_split(train, test, "source_id", label_column="label", require_all_classes=True)
+
+    assert report["status"] == "FAIL"
+    assert report["requirement"] == "all classes in both splits"
+
+
+def test_require_all_classes_fails_when_a_class_is_missing_from_train(tmp_path):
+    header = ("source_id", "feature", "label")
+    train = write_csv(tmp_path / "train.csv", [("a", "1", "common")], header=header)
+    test = write_csv(
+        tmp_path / "test.csv",
+        [("b", "2", "common"), ("c", "3", "new-class")],
+        header=header,
+    )
+
+    report = check_split(train, test, "source_id", label_column="label", require_all_classes=True)
+
+    assert report["status"] == "FAIL"
+    assert report["label_distribution"]["missing_in_train"] == ["new-class"]
+
+
+def test_require_all_classes_passes_when_both_splits_have_the_same_classes(tmp_path):
+    header = ("source_id", "feature", "label")
+    train = write_csv(
+        tmp_path / "train.csv",
+        [("a", "1", "common"), ("b", "2", "rare")],
+        header=header,
+    )
+    test = write_csv(
+        tmp_path / "test.csv",
+        [("c", "3", "common"), ("d", "4", "rare")],
+        header=header,
+    )
+
+    report = check_split(train, test, "source_id", label_column="label", require_all_classes=True)
+
+    assert report["status"] == "PASS"
+    assert report["requirement"] == "all classes in both splits"
+
+
+def test_require_all_classes_without_a_label_column_raises(tmp_path):
+    path = write_csv(tmp_path / "data.csv", [("a", "1")])
+    with pytest.raises(ValueError, match="require_all_classes needs a label column"):
+        check_split(path, path, "source_id", require_all_classes=True)
+
+
+def test_cli_require_all_classes_exits_1_when_a_class_is_missing(tmp_path):
+    header = ("source_id", "feature", "label")
+    train = write_csv(
+        tmp_path / "train.csv",
+        [("a", "1", "common"), ("b", "2", "rare")],
+        header=header,
+    )
+    test = write_csv(tmp_path / "test.csv", [("c", "3", "common")], header=header)
+    args = [
+        sys.executable,
+        "-m",
+        "ml_failure_lab",
+        "check-split",
+        str(train),
+        str(test),
+        "--id-column",
+        "source_id",
+        "--label-column",
+        "label",
+        "--require-all-classes",
+        "--json",
+    ]
+
+    result = subprocess.run(args, text=True, capture_output=True, check=False)
+
+    assert result.returncode == 1, result.stderr
+    assert json.loads(result.stdout)["status"] == "FAIL"
+
+
+def test_cli_require_all_classes_without_label_column_exits_2(tmp_path):
+    path = write_csv(tmp_path / "data.csv", [("a", "1")])
+    args = [
+        sys.executable,
+        "-m",
+        "ml_failure_lab",
+        "check-split",
+        str(path),
+        str(path),
+        "--id-column",
+        "source_id",
+        "--require-all-classes",
+    ]
+
+    result = subprocess.run(args, text=True, capture_output=True, check=False)
+
+    assert result.returncode == 2
+    assert "Traceback" not in result.stderr
 
 
 def test_without_a_time_column_the_report_carries_no_time_order(tmp_path):

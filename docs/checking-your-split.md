@@ -12,7 +12,7 @@ The report counts shared IDs and affected test records, and lists up to five sor
 
 Add `--normalize-features` to compare feature rows after trimming outer whitespace, collapsing runs of inner whitespace to one space, and ignoring case, so `Alice Smith ,NYC` matches `alice  smith,nyc`. The examples then show normalized values. IDs and labels are still compared exactly. It does not catch typos, reordered words, or rounded numbers such as `1` versus `1.0`; the values must otherwise be the same.
 
-Add `--label-column` when you want to inspect class coverage as well. The report includes the count of each class in the training and test files, plus `missing_in_test` and `missing_in_train` lists. For example, a rare class present in training but absent from test is reported in `missing_in_test`. This is an informational check: it does not change the command's status or exit code. Class names are included only when you explicitly request this option; the report is unchanged when it is omitted.
+Add `--label-column` when you want to inspect class coverage as well. The report includes the count of each class in the training and test files, plus `missing_in_test` and `missing_in_train` lists. For example, a rare class present in training but absent from test is reported in `missing_in_test`. By default this is an informational check: it does not change the command's status or exit code. Add `--require-all-classes` (which needs `--label-column`) to make it a requirement: if any class is missing from either split, the status is `FAIL` and the command exits 1, and the report's `requirement` includes `all classes in both splits`. Using the flag without `--label-column` is invalid input and exits 2. Class names are included only when you explicitly request this option; the report is unchanged when it is omitted.
 
 ```text
 python -m ml_failure_lab check-split train.csv test.csv --id-column source_id --label-column target --json
@@ -35,11 +35,13 @@ The second exits 0 because the declared source IDs are disjoint (with `"shared_i
 
 ## Choose the evaluation question
 
-Without `--require-new-ids`, the command only reports observations and exits 0. Shared IDs can be appropriate when predicting new observations of known people or devices. With the flag, a shared ID violates the new-source requirement and exits 1. Invalid files exit 2, including empty data, missing columns, blank checked values or malformed records.
+Shared IDs can be appropriate when predicting new observations of known people or devices. With `--require-new-ids`, a shared ID violates the new-source requirement and exits 1. Invalid files exit 2, including empty data, missing columns, blank checked values or malformed records.
 
-With `--time-column`, training times must all be earlier than test times. Overlapping times exit 1. The report's `requirement` names what was checked (`new IDs`, `time order`, `new IDs and time order`, or `inspect only`), and `status` is `FAIL` if any named requirement is violated, `PASS` if all are met, and `INFO` when none was requested. The exit code is 1 exactly when `status` is `FAIL`.
+Add `--require-new-features` when you expect the selected feature rows to be disjoint across the files. A feature row in both files fails the `new feature rows` requirement even if its IDs differ. The flag needs `--features` and exits 2 without it. It uses normalized values when `--normalize-features` is also set. Combine it with `--require-new-ids` to enforce both requirements.
 
-Matching feature values are informational. Two independent records can have identical measurements, so their presence is not proof of leakage. Conversely, changed or augmented versions can have different values while sharing a source. ID quality matters.
+With `--time-column`, training times must all be earlier than test times. Overlapping times exit 1. The report's `requirement` names the active checks. The `status` is `FAIL` if any named requirement is violated, `PASS` if all are met, and `INFO` when no requirement was requested. The exit code is 1 exactly when `status` is `FAIL`.
+
+Matching feature values are informational by default. Two independent records can have identical measurements, so their presence is not proof of leakage. Conversely, changed or augmented versions can have different values while sharing a source. ID quality matters.
 
 ## Limits
 
