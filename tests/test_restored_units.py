@@ -50,7 +50,9 @@ def test_check_units_rejects_the_bad_report_and_accepts_the_fixed_one():
         restored_units.check_units(target_metres, predicted_scaled)
 
     mse_m2, _ = restored_units.mse_and_rmse_in_units(target_metres, predicted_scaled)
-    assert not np.isclose(restored_units.mse_from_transformed(target_metres, predicted_scaled), mse_m2)
+    assert not np.isclose(
+        restored_units.mse_from_transformed(target_metres, predicted_scaled), mse_m2
+    )
 
 
 def test_verify_rejects_the_bad_approach_and_accepts_the_fixed_one():
