@@ -115,6 +115,100 @@ def test_cli_returns_policy_exit_code_and_machine_readable_report(
     assert json.loads(result.stdout)["shared_ids"] == int(same_id)
 
 
+@pytest.mark.parametrize(
+    "test_row,flags,requirement,status,exit_code",
+    [
+        (("B", "1"), [], "inspect only", "INFO", 0),
+        (("B", "1"), ["--require-new-features"], "new feature rows", "FAIL", 1),
+        (("B", "2"), ["--require-new-features"], "new feature rows", "PASS", 0),
+        (
+            ("B", "1"),
+            ["--require-new-ids", "--require-new-features"],
+            "new IDs and new feature rows",
+            "FAIL",
+            1,
+        ),
+        (
+            ("A", "2"),
+            ["--require-new-ids", "--require-new-features"],
+            "new IDs and new feature rows",
+            "FAIL",
+            1,
+        ),
+        (
+            ("B", "2"),
+            ["--require-new-ids", "--require-new-features"],
+            "new IDs and new feature rows",
+            "PASS",
+            0,
+        ),
+    ],
+)
+def test_cli_require_new_features_reports_policy_status(
+    tmp_path, test_row, flags, requirement, status, exit_code
+):
+    train = write_csv(tmp_path / "train.csv", [("A", "1")])
+    test = write_csv(tmp_path / "test.csv", [test_row])
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ml_failure_lab",
+            "check-split",
+            str(train),
+            str(test),
+            "--id-column",
+            "source_id",
+            "--features",
+            "feature",
+            "--json",
+            *flags,
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == exit_code, result.stderr
+    report = json.loads(result.stdout)
+    assert report["requirement"] == requirement
+    assert report["status"] == status
+    assert report["exact_feature_overlap"]["distinct_shared_rows"] == int(test_row[1] == "1")
+
+
+def test_cli_require_new_features_without_feature_columns_exits_two(tmp_path):
+    missing = tmp_path / "missing.csv"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ml_failure_lab",
+            "check-split",
+            str(missing),
+            str(missing),
+            "--id-column",
+            "source_id",
+            "--require-new-features",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert "needs feature columns" in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def test_require_new_features_uses_normalized_feature_rows(tmp_path):
+    train = write_csv(tmp_path / "train.csv", [("A", " New  York ")])
+    test = write_csv(tmp_path / "test.csv", [("B", "new york")])
+    exact = check_split(train, test, "source_id", ["feature"], require_new_features=True)
+    normalized = check_split(
+        train, test, "source_id", ["feature"], normalize_features=True, require_new_features=True
+    )
+    assert exact["status"] == "PASS"
+    assert normalized["status"] == "FAIL"
+
+
 def test_cli_invalid_csv_exits_two_without_traceback(tmp_path):
     train = write_csv(tmp_path / "train.csv", [("A", "1")])
     result = subprocess.run(
