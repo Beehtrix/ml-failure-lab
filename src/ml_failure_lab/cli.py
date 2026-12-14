@@ -18,6 +18,11 @@ def main(argv: list[str] | None = None) -> int:
     split_parser.add_argument("--features", nargs="+", default=[])
     split_parser.add_argument("--require-new-ids", action="store_true")
     split_parser.add_argument(
+        "--require-new-features",
+        action="store_true",
+        help="Fail when selected feature rows overlap (needs --features)",
+    )
+    split_parser.add_argument(
         "--time-column",
         help="Timestamp column where training rows must be earlier than test rows",
     )
@@ -58,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
                 label_column=args.label_column,
                 normalize_features=args.normalize_features,
                 require_all_classes=args.require_all_classes,
+                require_new_features=args.require_new_features,
             )
         except (OSError, UnicodeError, csv.Error, ValueError) as error:
             parser.exit(2, f"Invalid split input: {error}\n")

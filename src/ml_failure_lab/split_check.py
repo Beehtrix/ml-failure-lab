@@ -100,10 +100,13 @@ def check_split(
     label_column: str | None = None,
     normalize_features: bool = False,
     require_all_classes: bool = False,
+    require_new_features: bool = False,
 ) -> dict:
     features = features or []
     if require_all_classes and label_column is None:
         raise ValueError("require_all_classes needs a label column.")
+    if require_new_features and not features:
+        raise ValueError("require_new_features needs feature columns (--features).")
     if len(features) != len(set(features)) or id_column in features:
         raise ValueError("Feature columns must be unique and must exclude the ID column.")
     if time_column is not None and (time_column == id_column or time_column in features):
@@ -144,11 +147,17 @@ def check_split(
         missing_somewhere = []
     requirements = [
         *(["new IDs"] if require_new_ids else []),
+        *(["new feature rows"] if require_new_features else []),
         *(["time order"] if time_order else []),
         *(["all classes in both splits"] if require_all_classes else []),
     ]
     failed = (
         (require_new_ids and shared)
+        or (
+            require_new_features
+            and feature_overlap is not None
+            and feature_overlap["distinct_shared_rows"] > 0
+        )
         or (time_order and time_order["overlapping"])
         or (require_all_classes and missing_somewhere)
     )
