@@ -29,6 +29,24 @@ given and raises if any final-test ID appears, so the test set cannot leak into
 the choice by accident. A validation pick and a test pick can agree; the order
 is what matters, and the record of the selection input is what proves it.
 
+## Selection rule
+
+- **Metric:** accuracy, the share of rows whose predicted label matches the label.
+- **Comparison:** a score at or above the threshold is predicted `1`, so the rule is `>=`, and the grid is `0.3`, `0.5`, `0.7`.
+- **Tie-breaking:** the first threshold in that order wins, so a tie never depends on which candidate happened to be visited first.
+
+The manual grid on the validation rows, scores `[0.2, 0.4, 0.6, 0.8]` and labels `[0, 0, 1, 1]`:
+
+| threshold | predicted | accuracy |
+| --- | --- | --- |
+| 0.3 | 0, 1, 1, 1 | 0.75 |
+| 0.5 | 0, 0, 1, 1 | 1.00 |
+| 0.7 | 0, 0, 0, 1 | 0.75 |
+
+`0.5` wins with `1.00`. Frozen there on the test rows, scores `[0.2, 0.5, 0.7, 0.8]` and labels `[0, 0, 1, 1]`, it predicts `0, 1, 1, 1` and scores `0.75`. The test sweep alone would pick `0.7`, which predicts `0, 0, 1, 1` and scores `1.00` on rows that chose it.
+
+The selection records the IDs it saw, and `select_on_validation` compares those with the final-test IDs instead of a second copy of its own arguments.
+
 ## Run and verification
 
 ```text

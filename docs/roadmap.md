@@ -1,6 +1,6 @@
 # Roadmap
 
-The collection has 20 runnable cases, listed in the [README](https://github.com/sricharanreddycheruku/ml-failure-lab/blob/main/README.md#available-cases). The goal is still a small set that learners can run and contributors can review without heavyweight setup.
+The collection has 21 runnable cases, listed in the [README](https://github.com/sricharanreddycheruku/ml-failure-lab/blob/main/README.md#available-cases). The goal is still a small set that learners can run and contributors can review without heavyweight setup.
 
 ## Cases not yet implemented
 

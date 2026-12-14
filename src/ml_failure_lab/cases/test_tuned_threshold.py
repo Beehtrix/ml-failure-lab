@@ -25,8 +25,14 @@ def accuracy_at(scores: np.ndarray, labels: np.ndarray, threshold: float) -> flo
     return float(np.mean(predicted == np.asarray(labels)))
 
 
-def tune_on(ids, scores, labels) -> tuple[float, float]:
-    """Pick the threshold that scores best on the labels it is given."""
+def tune_on(ids, scores, labels) -> tuple[float, float, tuple]:
+    """Pick the threshold that scores best on the labels it is given.
+
+    The metric is accuracy: a score at or above the threshold is predicted 1, so
+    the comparison is `>=`. A tie keeps the first threshold in THRESHOLDS order.
+    Returns the threshold, its accuracy, and the IDs it was given, so the caller
+    can check the records that took part instead of trusting its own arguments.
+    """
     ids = tuple(ids)
     best_threshold = THRESHOLDS[0]
     best_accuracy = -1.0
@@ -35,16 +41,18 @@ def tune_on(ids, scores, labels) -> tuple[float, float]:
         if accuracy > best_accuracy:
             best_threshold, best_accuracy = threshold, accuracy
 
-    return best_threshold, best_accuracy
+    return best_threshold, best_accuracy, ids
 
 
 def select_on_validation(validation_ids, validation_scores, validation_labels, test_ids) -> float:
     """Tune on validation only, and refuse a selection input that holds a test record."""
-    overlap = set(validation_ids) & set(test_ids)
+    threshold, _, seen = tune_on(validation_ids, validation_scores, validation_labels)
+
+    # The check runs on the IDs tuning actually saw, not on a second copy of the
+    # caller's arguments.
+    overlap = set(seen) & set(test_ids)
     if overlap:
         raise ValueError(f"final-test records reached threshold selection: {sorted(overlap)}")
-
-    threshold, _ = tune_on(validation_ids, validation_scores, validation_labels)
 
     return threshold
 
@@ -61,7 +69,7 @@ def _select(data: dict) -> float:
 
 def check_threshold_source(data: dict) -> None:
     """Raise when the chosen threshold was fitted on the final test labels."""
-    test_threshold, test_accuracy = tune_on(
+    test_threshold, test_accuracy, _ = tune_on(
         data["test_ids"], data["test_scores"], data["test_labels"]
     )
     validation_threshold = _select(data)
@@ -82,7 +90,7 @@ def check_threshold_source(data: dict) -> None:
 def run() -> dict:
     data = fixture()
 
-    test_threshold, test_accuracy = tune_on(
+    test_threshold, test_accuracy, _ = tune_on(
         data["test_ids"], data["test_scores"], data["test_labels"]
     )
     validation_threshold = _select(data)
